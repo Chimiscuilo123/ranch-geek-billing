@@ -1,0 +1,6 @@
+{
+  "_comentario": "Config del host del administrador. Copiar a %LOCALAPPDATA%\\RanchGeekBilling\\admin.json para sobreescribir por PC.",
+  "server_url": "",
+  "allow_scan": true,
+  "operator_name": ""
+}

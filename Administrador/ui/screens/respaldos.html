@@ -1,0 +1,145 @@
+<!-- respaldos.html — copias de seguridad (principal + secundaria/USB). -->
+<section class="screen resp-screen" id="screen-respaldos" aria-labelledby="resp-title">
+  <div class="adm-page resp-page">
+
+    <header class="adm-page__head resp-head">
+      <div>
+        <h1 id="resp-title">Copias de seguridad</h1>
+        <p class="muted">Base de datos, imágenes y multimedia. Se guardan en la ruta principal y se copian (o mueven) a la secundaria, por ejemplo un USB.</p>
+      </div>
+      <span class="resp-badge" id="resp-badge">—</span>
+    </header>
+
+    <div class="resp-summary card" id="resp-summary">
+      <div class="resp-summary__item"><small>Último respaldo</small><strong id="resp-last-run">—</strong></div>
+      <div class="resp-summary__item"><small>Estado</small><strong id="resp-last-status">—</strong></div>
+      <div class="resp-summary__item"><small>Próximo</small><strong id="resp-next">—</strong></div>
+      <div class="resp-summary__item"><small>Tamaño</small><strong id="resp-size">—</strong></div>
+    </div>
+
+    <div class="resp-grid">
+      <section class="card resp-card">
+        <h2>Ubicaciones</h2>
+        <label class="resp-field">
+          <span>Ruta principal</span>
+          <input class="input" id="resp-primary" type="text" autocomplete="off" placeholder="Ej: C:\RanchGeek\Servidor\backups">
+        </label>
+        <div class="resp-row">
+          <button class="btn btn--ghost btn--sm" id="resp-test-primary" type="button">Probar ruta</button>
+          <span class="resp-hint" id="resp-primary-hint"></span>
+        </div>
+
+        <label class="resp-field">
+          <span>Ruta secundaria (USB / disco externo)</span>
+          <input class="input" id="resp-secondary" type="text" autocomplete="off" placeholder="Ej: E:\RanchGeekBackups (vacío = no copiar)">
+        </label>
+        <div class="resp-row">
+          <button class="btn btn--ghost btn--sm" id="resp-test-secondary" type="button">Probar ruta</button>
+          <span class="resp-hint" id="resp-secondary-hint"></span>
+        </div>
+
+        <label class="resp-field">
+          <span>Si la secundaria está disponible</span>
+          <select class="input" id="resp-mode">
+            <option value="copy">Copiar (conservar en las dos)</option>
+            <option value="move">Mover (dejar sólo en la secundaria)</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="card resp-card">
+        <h2>Programación y contenido</h2>
+        <label class="resp-check"><input type="checkbox" id="resp-enabled"> Respaldos automáticos</label>
+        <div class="resp-two">
+          <label class="resp-field">
+            <span>Frecuencia</span>
+            <select class="input" id="resp-frequency">
+              <option value="daily">Diaria</option>
+              <option value="weekly">Semanal</option>
+              <option value="manual">Sólo manual</option>
+            </select>
+          </label>
+          <label class="resp-field">
+            <span>Hora</span>
+            <input class="input" id="resp-time" type="time" step="60">
+          </label>
+        </div>
+        <label class="resp-field" id="resp-weekday-wrap">
+          <span>Día (semanal)</span>
+          <select class="input" id="resp-weekday">
+            <option value="0">Lunes</option><option value="1">Martes</option><option value="2">Miércoles</option>
+            <option value="3">Jueves</option><option value="4">Viernes</option><option value="5">Sábado</option><option value="6">Domingo</option>
+          </select>
+        </label>
+        <label class="resp-field">
+          <span>Conservar las últimas</span>
+          <input class="input" id="resp-keep" type="number" min="1" max="60" step="1">
+        </label>
+        <div class="resp-checks">
+          <label class="resp-check"><input type="checkbox" id="resp-db"> Base de datos</label>
+          <label class="resp-check"><input type="checkbox" id="resp-static"> Imágenes (static)</label>
+          <label class="resp-check"><input type="checkbox" id="resp-assets"> Multimedia (assets)</label>
+        </div>
+
+        <p class="resp-hint"><strong>Disparadores adicionales</strong></p>
+        <div class="resp-checks">
+          <label class="resp-check"><input type="checkbox" id="resp-on-shutdown"> Al cerrar el sistema</label>
+          <label class="resp-check"><input type="checkbox" id="resp-on-cash-close"> Al cerrar la caja</label>
+        </div>
+        <p class="resp-hint">El del sistema se ejecuta con el cierre normal del servidor (no con “Finalizar tarea”).</p>
+      </section>
+    </div>
+
+    <div class="resp-actions">
+      <button class="btn btn--primary" id="resp-save" type="button">Guardar configuración</button>
+      <button class="btn" id="resp-run" type="button">Crear respaldo ahora</button>
+      <button class="btn btn--ghost" id="resp-refresh" type="button">Actualizar</button>
+      <span class="resp-hint" id="resp-run-hint"></span>
+    </div>
+
+    <p class="resp-error" id="resp-error" role="alert" hidden></p>
+
+    <section class="card resp-card resp-restore">
+      <h2>Restaurar un respaldo</h2>
+      <p class="resp-hint">Podés restaurar una carpeta de respaldo (con <code>cybercafe.db</code> dentro) o elegir un archivo <code>.db</code>. Se guarda una copia de la base actual antes de reemplazarla. <strong>Después hay que cerrar y abrir Ranch-Geek.</strong></p>
+      <div class="resp-two">
+        <label class="resp-field">
+          <span>Carpeta o archivo .db</span>
+          <input class="input" id="resp-restore-path" type="text" autocomplete="off" placeholder="C:\Users\...\Documents\RanchGeek-Respaldo-...">
+        </label>
+        <div class="resp-row">
+          <button class="btn" id="resp-restore-path-btn" type="button">Restaurar desde ruta</button>
+        </div>
+      </div>
+      <div class="resp-row">
+        <button class="btn btn--ghost" id="resp-restore-file-btn" type="button">Elegir archivo .db</button>
+        <input id="resp-restore-file" type="file" accept=".db,.sqlite,.sqlite3" hidden>
+        <span class="resp-hint" id="resp-restore-hint"></span>
+      </div>
+    </section>
+
+    <div class="resp-lists">
+      <section class="card resp-list">
+        <h2>En la ruta principal</h2>
+        <div class="resp-tablewrap">
+          <table class="adm-table resp-table">
+            <thead><tr><th>Respaldo</th><th>Fecha</th><th class="resp-num">Tamaño</th><th>Contenido</th><th>Acciones</th></tr></thead>
+            <tbody id="resp-list-primary"></tbody>
+          </table>
+        </div>
+        <p class="adm-empty" id="resp-empty-primary" hidden>Sin respaldos en la ruta principal.</p>
+      </section>
+
+      <section class="card resp-list">
+        <h2>En la ruta secundaria</h2>
+        <div class="resp-tablewrap">
+          <table class="adm-table resp-table">
+            <thead><tr><th>Respaldo</th><th>Fecha</th><th class="resp-num">Tamaño</th><th>Contenido</th><th>Acciones</th></tr></thead>
+            <tbody id="resp-list-secondary"></tbody>
+          </table>
+        </div>
+        <p class="adm-empty" id="resp-empty-secondary" hidden>Sin respaldos en la ruta secundaria.</p>
+      </section>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,50 @@
+<!-- ============================================================================
+     pause.html — sesión pausada por el operador (UI-PANEL)
+     El reloj está DETENIDO (se muestra el tiempo congelado que vino del panel).
+     Para reanudar: PIN/contraseña → POST /stations/sessions/{id}/resume.
+     ========================================================================== -->
+
+<section class="screen pz-screen" id="screen-pause">
+  <div class="pz-bg" aria-hidden="true">
+    <span class="pz-orb"></span>
+  </div>
+
+  <main class="pz-wrap">
+    <div class="pz-card card">
+      <div class="pz-state">
+        <span class="pz-state-dot dot dot--warn" aria-hidden="true"></span>
+        <span class="pz-state-text">Sesión pausada</span>
+      </div>
+
+      <h1 class="pz-title">Sesión pausada por el operador</h1>
+      <p class="pz-sub">Tu tiempo está detenido. Ingresa tu PIN para reanudar o llama al operador.</p>
+
+      <div class="pz-clock mono" id="pz-clock" role="timer" aria-live="off">00:00:00</div>
+
+      <div class="pz-meta">
+        <span class="pz-user" id="pz-user">Cliente</span>
+        <span class="pz-sep" aria-hidden="true">·</span>
+        <span class="pz-station mono" id="pz-station">PC</span>
+        <span class="pz-sep" aria-hidden="true">·</span>
+        <span class="pz-cost mono" id="pz-cost">$0.00</span>
+      </div>
+
+      <form class="pz-form" id="pz-form" autocomplete="off" novalidate>
+        <label class="pz-label" for="pz-pin">PIN o contraseña</label>
+        <input class="input pz-input" id="pz-pin" name="pin" type="password"
+               inputmode="numeric" autocomplete="off" autocapitalize="off"
+               spellcheck="false" placeholder="Ingresa tu PIN" maxlength="32">
+        <p class="pz-error" id="pz-error" role="alert" aria-live="polite"></p>
+        <button class="btn btn--primary btn--lg btn--block" id="pz-resume" type="submit">
+          Reanudar sesión
+        </button>
+      </form>
+
+      <button class="btn btn--ghost pz-call" id="pz-call" type="button">
+        Llamar al operador
+      </button>
+
+      <p class="pz-hint" id="pz-hint">El operador también puede reanudar la sesión desde el mostrador.</p>
+    </div>
+  </main>
+</section>

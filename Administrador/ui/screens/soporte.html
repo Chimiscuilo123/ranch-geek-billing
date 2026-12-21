@@ -1,0 +1,36 @@
+<section class="adm-screen" aria-labelledby="soporte-title">
+  <div class="adm-page-head">
+    <div>
+      <h1 class="adm-title" id="soporte-title">Soporte</h1>
+      <p class="adm-subtitle">Chat con las estaciones. Los mensajes llegan del dashboard del cliente.</p>
+    </div>
+    <div class="adm-page-actions">
+      <button class="btn" type="button" id="soporte-refresh">Actualizar</button>
+    </div>
+  </div>
+
+  <div class="soporte-layout">
+    <aside class="card soporte-threads" aria-label="Conversaciones">
+      <div class="soporte-threads-head">
+        <span>Conversaciones</span>
+        <span class="badge badge--warn hidden" id="soporte-unread-total">0</span>
+      </div>
+      <div class="soporte-thread-list" id="soporte-threads"></div>
+    </aside>
+
+    <section class="card soporte-chat" aria-label="Mensajes">
+      <div class="soporte-chat-head">
+        <strong id="soporte-station-name">Elegí una conversación</strong>
+        <button class="btn btn--sm btn--ghost soporte-delete-thread" id="soporte-delete-thread"
+                type="button" title="Eliminar toda la conversación" hidden>Eliminar conversación</button>
+        <span class="muted" id="soporte-station-meta"></span>
+      </div>
+      <div class="soporte-messages" id="soporte-messages" role="log" aria-live="polite"></div>
+      <div class="soporte-emojis" id="soporte-emojis"></div>
+      <form class="soporte-compose" id="soporte-form">
+        <input class="input" type="text" id="soporte-input" placeholder="Responder al cliente…" maxlength="600" autocomplete="off" disabled>
+        <button class="btn btn--primary" type="submit" id="soporte-send" disabled>Enviar</button>
+      </form>
+    </section>
+  </div>
+</section>

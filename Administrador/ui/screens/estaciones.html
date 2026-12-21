@@ -1,0 +1,127 @@
+<!-- ============================================================================
+     estaciones.html — tablero operativo del cajero (pantalla Estaciones)
+     app.js la inyecta dentro de #screen-root y estaciones.js cablea todo por id.
+     Acá NO hay datos dinámicos: las tarjetas, KPIs, filtros y el detalle los
+     construye estaciones.js con createElement/textContent (contrato §0.5).
+     Prefijo de ids/clases: est-
+     ========================================================================== -->
+
+<section class="adm-page est-page" id="screen-estaciones" aria-label="Tablero de estaciones">
+
+  <!-- ── Fila 1: buscadores + actualizar ──────────────────────────────────── -->
+  <div class="est-tools" role="search" aria-label="Herramientas del tablero">
+    <div class="est-search">
+      <span class="est-search__icon" aria-hidden="true">⌕</span>
+      <input
+        class="input est-search__input"
+        id="est-search"
+        type="search"
+        placeholder="Buscar PC, usuario, IP o grupo…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Buscar estación">
+    </div>
+
+    <div class="est-tools__right">
+      <div class="est-tools__client">
+        <div class="est-picked" id="est-picked" hidden></div>
+        <div class="est-clientsearch" id="est-client-search-wrap">
+          <span class="est-clientsearch__icon" aria-hidden="true">👤</span>
+          <input
+            class="input est-clientsearch__input"
+            id="est-client-search"
+            type="search"
+            placeholder="Buscar cliente… saldo/puntos"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Buscar cliente">
+          <div class="est-clientsearch__results" id="est-client-results" role="listbox" aria-label="Clientes encontrados" hidden></div>
+        </div>
+      </div>
+
+      <button class="btn btn--sm est-tools__refresh" id="est-refresh" type="button" title="Volver a pedir el tablero al servidor">
+        ↻ Actualizar
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Fila 2: chips a la izquierda + grupo/vistas/+Estación a la derecha ─ -->
+  <div class="est-filterrow">
+    <div class="est-chips est-chips--row" id="est-chips" role="group" aria-label="Filtrar por estado"></div>
+    <div class="est-filterrow__tools">
+      <div class="est-groupfilter">
+        <label class="est-groupfilter__label" for="est-group">Grupo</label>
+        <select class="input est-select" id="est-group" aria-label="Filtrar por grupo">
+          <option value="all">Todos los grupos</option>
+        </select>
+      </div>
+
+      <button class="btn btn--sm est-apartados" id="est-apartados" type="button"
+              title="Agenda de apartados: reservar PCs por fecha y hora">📅 Apartados</button>
+        <div class="est-viewsw" id="est-view" role="group" aria-label="Vista del tablero">
+        <button class="est-viewsw__btn" type="button" data-view="cards" aria-pressed="true" title="Vista de tarjetas grandes">Tarjetas</button>
+        <button class="est-viewsw__btn" type="button" data-view="list" aria-pressed="false" title="Vista de tabla compacta">Lista</button>
+        <button class="est-viewsw__btn" type="button" data-view="compact" aria-pressed="false" title="Tarjetas chicas para ver más PCs">Compacto</button>
+        <button class="est-viewsw__btn" type="button" data-view="map" aria-pressed="false" title="Plano de estaciones con zoom y pan">Mapa</button>
+      </div>
+
+      <button class="btn btn--sm btn--ghost est-tools__refresh est-update" id="est-update-client" type="button" title="Enviar la última versión a la PC seleccionada">
+        Actualizar cliente
+      </button>
+      <button class="btn btn--primary btn--sm est-tools__add" id="est-new-station" type="button" hidden title="Registrar una estación manualmente">
+        + Estación
+      </button>
+    </div>
+  </div>
+
+  <!-- ── KPIs del día (derivados de GET /stations/) ───────────────────────── -->
+  <div class="est-kpis" role="list" aria-label="Indicadores del día">
+    <article class="adm-kpi est-kpi est-kpi--busy" role="listitem">
+      <span class="adm-kpi__label">Ocupadas</span>
+      <strong class="adm-kpi__value" id="est-kpi-busy">—</strong>
+      <span class="adm-kpi__hint" id="est-kpi-busy-hint">en sesión</span>
+    </article>
+    <article class="adm-kpi est-kpi est-kpi--free" role="listitem">
+      <span class="adm-kpi__label">Libres</span>
+      <strong class="adm-kpi__value" id="est-kpi-free">—</strong>
+      <span class="adm-kpi__hint" id="est-kpi-free-hint">listas para usar</span>
+    </article>
+    <article class="adm-kpi est-kpi est-kpi--maint" role="listitem">
+      <span class="adm-kpi__label">En mantenimiento</span>
+      <strong class="adm-kpi__value" id="est-kpi-maint">—</strong>
+      <span class="adm-kpi__hint" id="est-kpi-maint-hint">fuera de servicio</span>
+    </article>
+    <article class="adm-kpi est-kpi est-kpi--money" role="listitem">
+      <span class="adm-kpi__label">Recaudado hoy</span>
+      <strong class="adm-kpi__value mono" id="est-kpi-money">—</strong>
+      <span class="adm-kpi__hint" id="est-kpi-money-hint">suma por estación</span>
+    </article>
+  </div>
+
+  <!-- ── Barra de acciones de la estación seleccionada ────────────────────── -->
+  <div class="est-selection" id="est-actions" role="toolbar" aria-label="Acciones de la estación seleccionada" hidden></div>
+
+  <!-- ── Tablero + panel de detalle ───────────────────────────────────────── -->
+  <div class="est-body">
+    <div class="est-board">
+      <div class="est-loading" id="est-loading" role="status" hidden>
+        <span class="est-spinner" aria-hidden="true"></span>
+        <span class="muted">Cargando estaciones…</span>
+      </div>
+
+      <div class="adm-empty est-empty" id="est-empty" hidden>
+        <span class="est-empty__icon" aria-hidden="true">▦</span>
+        <h3 class="est-empty__title" id="est-empty-title">Sin estaciones</h3>
+        <p class="est-empty__text muted" id="est-empty-text">Todavía no hay estaciones registradas.</p>
+        <button class="btn btn--sm" id="est-empty-retry" type="button" hidden>Reintentar</button>
+      </div>
+
+      <div class="est-grid" id="est-grid" role="list" aria-label="Tarjetas de estaciones" aria-busy="true"></div>
+      <div class="est-list" id="est-list" aria-label="Lista de estaciones" hidden></div>
+      <div class="est-map" id="est-map" hidden aria-label="Mapa de estaciones"></div>
+    </div>
+
+    <aside class="card est-detail" id="est-detail" aria-label="Detalle de la estación seleccionada" hidden></aside>
+  </div>
+
+</section>

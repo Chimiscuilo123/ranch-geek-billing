@@ -1,0 +1,437 @@
+/* ============================================================================
+   config_print.css — módulo Configuración → Impresión (prefijo cfg-pr-).
+   Se inyecta desde config_print.js (config.js no carga CSS de módulos).
+   Regla del contrato: SOLO variables de tokens.css, cero colores literales.
+   Reutiliza primitivas de config.css (.cfg-card, .cfg-fields, .cfg-savebar,
+   .cfg-status, .cfg-hint, .cfg-empty, .cfg-table-wrap, .cfg-search, .btn…).
+   ========================================================================== */
+
+/* ── raíz del módulo ──────────────────────────────────────────────────────── */
+
+.cfg-pr {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.cfg-pr-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.cfg-pr-head__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.cfg-pr-head__text h3 {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+/* ── sub-pestañas ─────────────────────────────────────────────────────────── */
+
+.cfg-pr-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--border);
+}
+
+.cfg-pr-tab {
+  padding: 8px var(--space-4);
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
+  color: var(--fg-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease),
+              border-color var(--dur-fast) var(--ease),
+              background var(--dur-fast) var(--ease);
+}
+
+.cfg-pr-tab:hover {
+  color: var(--fg);
+  background: var(--bg-hover);
+  border-top-left-radius: var(--radius-sm);
+  border-top-right-radius: var(--radius-sm);
+}
+
+.cfg-pr-tab--active {
+  color: var(--fg);
+  border-bottom-color: var(--accent);
+}
+
+.cfg-pr-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.cfg-pr-panels {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.cfg-pr-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.cfg-pr-panel[hidden] {
+  display: none !important;
+}
+
+/* ── tarjetas y campos ───────────────────────────────────────────────────── */
+
+.cfg-pr-card {
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.cfg-pr-fields {
+  align-items: start;
+}
+
+.cfg-pr-field {
+  min-width: 0;
+}
+
+.cfg-pr-hint {
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+
+.cfg-pr-hint--box {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--bg-elev);
+  color: var(--fg-dim);
+}
+
+.cfg-pr-input {
+  min-height: 38px;
+  padding: 6px var(--space-3);
+}
+
+.cfg-pr-input--num {
+  width: 100px;
+  text-align: right;
+}
+
+/* ── switches (checkbox con etiqueta) ────────────────────────────────────── */
+
+.cfg-pr-switch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.cfg-pr-switch__label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 38px;
+  cursor: pointer;
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+}
+
+.cfg-pr-check {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.cfg-pr-switches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* ── barras de herramientas de cada pestaña ──────────────────────────────── */
+
+.cfg-pr-toolbar {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.cfg-pr-toolbar--wrap {
+  flex-wrap: wrap;
+}
+
+.cfg-pr-toolbar .cfg-pr-field {
+  min-width: 220px;
+}
+
+.cfg-pr-printer-select {
+  min-width: 240px;
+  max-width: 420px;
+}
+
+.cfg-pr-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.cfg-pr-search {
+  flex: 1 1 280px;
+  min-width: 220px;
+  max-width: 420px;
+}
+
+/* ── tablas ──────────────────────────────────────────────────────────────── */
+
+.cfg-pr-table-wrap {
+  overflow-x: auto;
+}
+
+.cfg-pr-table-wrap--tall {
+  max-height: 52vh;
+  overflow-y: auto;
+}
+
+.cfg-pr-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.cfg-pr-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-elev);
+  border-bottom: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.cfg-pr-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.cfg-pr-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.cfg-pr-table tbody tr:hover td {
+  background: var(--bg-hover);
+}
+
+.cfg-pr-table .cfg-pr-input {
+  min-height: 34px;
+  padding: 4px var(--space-2);
+}
+
+.cfg-pr-col-num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cfg-pr-col-money {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cfg-pr-col-check {
+  width: 84px;
+  text-align: center;
+}
+
+.cfg-pr-col-act {
+  width: 56px;
+  text-align: center;
+}
+
+.cfg-pr-col-actions {
+  width: 190px;
+  text-align: right;
+}
+
+.cfg-pr-table .cfg-pr-col-actions .btn {
+  min-height: 30px;
+  padding: 3px var(--space-2);
+  font-size: var(--fs-xs);
+}
+
+.cfg-pr-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cfg-pr-internal {
+  font-size: var(--fs-xs);
+  color: var(--fg-dim);
+  overflow-wrap: anywhere;
+}
+
+.cfg-pr-doc {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cfg-pr-row--off td {
+  opacity: 0.55;
+}
+
+.cfg-pr-td-empty {
+  padding: var(--space-5) !important;
+  text-align: center;
+}
+
+.cfg-pr-table--history {
+  min-width: 900px;
+}
+
+/* ── modos de tarifa (B/N y Color) ───────────────────────────────────────── */
+
+.cfg-pr-mode {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elev);
+  min-width: 0;
+}
+
+.cfg-pr-mode__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.cfg-pr-mode__head h4 {
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+
+.cfg-pr-mode .cfg-pr-table th {
+  background: var(--bg-card);
+}
+
+/* ── estados ─────────────────────────────────────────────────────────────── */
+
+.cfg-pr-empty {
+  padding: var(--space-5) var(--space-3);
+}
+
+.cfg-pr-loading {
+  min-height: 120px;
+}
+
+.cfg-pr-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: cfg-pr-spin 800ms linear infinite;
+}
+
+@keyframes cfg-pr-spin {
+  to { transform: rotate(360deg); }
+}
+
+.cfg-pr-error {
+  align-items: center;
+}
+
+.cfg-pr-form-error {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--err);
+  border-radius: var(--radius-md);
+  background: var(--bg-elev);
+  color: var(--err);
+  font-size: var(--fs-sm);
+}
+
+.cfg-pr-form-error[hidden] {
+  display: none !important;
+}
+
+/* ── barra de guardado ───────────────────────────────────────────────────── */
+
+.cfg-pr-savebar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-2);
+  background: var(--bg);
+  border-top: 1px solid var(--border-strong);
+  flex-wrap: wrap;
+}
+
+.cfg-pr-status {
+  min-width: 132px;
+  text-align: center;
+}
+
+.cfg-pr-status-badge {
+  text-transform: none;
+}
+
+/* ── responsive ──────────────────────────────────────────────────────────── */
+
+@media (max-width: 1100px) {
+  .cfg-pr-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cfg-pr-toolbar {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 760px) {
+  .cfg-pr-table {
+    min-width: 640px;
+  }
+
+  .cfg-pr-savebar {
+    position: static;
+  }
+}

@@ -1,0 +1,263 @@
+﻿<!-- ============================================================================
+     panel.html — pantalla de sesión activa del cliente (UI-PANEL)
+     app.js la inyecta dentro de #screen-root. El módulo ui/js/panel.js cablea
+     todo por id (prefijo pn-). No hay datos dinámicos acá: todo se escribe con
+     textContent desde panel.js.
+     ========================================================================== -->
+
+<section class="screen pn-screen" id="screen-panel">
+  <!-- Fondo decorativo (solo transform/opacity, se congela en reposo) -->
+  <div class="pn-bg" aria-hidden="true">
+    <span class="pn-orb pn-orb--a"></span>
+    <span class="pn-orb pn-orb--b"></span>
+  </div>
+
+  <!-- ── Cabecera: cliente, nivel, saldo, puntos y soporte remoto ─────────── -->
+  <header class="pn-top" id="pn-top">
+    <div class="pn-user">
+      <div class="pn-avatar" id="pn-avatar">
+        <img class="pn-avatar-img" id="pn-avatar-img" alt="" hidden>
+        <span class="pn-avatar-initials" id="pn-avatar-initials">?</span>
+      </div>
+      <div class="pn-user-meta">
+        <div class="pn-user-line">
+          <h1 class="pn-user-name" id="pn-user-name">Cliente</h1>
+          <span class="badge pn-tier" id="pn-tier">Bronce</span>
+        </div>
+        <div class="pn-user-sub">
+          <span class="pn-station" id="pn-station">PC</span>
+          <span class="pn-sep" aria-hidden="true">·</span>
+          <span class="pn-username mono" id="pn-username"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="pn-window-modes">
+      <button class="btn btn--sm btn--ghost" id="pn-compact-toggle" type="button" title="Cambiar tamaño del dashboard">Compacto</button>
+      <button class="btn btn--sm btn--ghost" id="pn-mini-toggle" type="button" title="Minimizar el dashboard">Minimizar</button>
+      <button class="btn btn--sm" id="pn-options-toggle" type="button" title="Más opciones">Opciones &#8943;</button>
+    </div>
+
+    <div class="pn-options hidden" id="pn-options">
+      <button class="pn-option" id="pn-opt-profile" type="button"><span class="pn-option-ico" aria-hidden="true">👤</span> Editar mi perfil</button>
+      <button class="pn-option" id="pn-opt-transfer" type="button"><span class="pn-option-ico" aria-hidden="true">💸</span> Traspasar saldo</button>
+      <button class="pn-option" id="pn-opt-station" type="button"><span class="pn-option-ico" aria-hidden="true">🖥️</span> Cambiar de terminal</button>
+      <button class="pn-option" id="pn-opt-code" type="button"><span class="pn-option-ico" aria-hidden="true">🎟️</span> Canjear código</button>
+        <button class="pn-option" id="pn-opt-mobile" type="button"><span class="pn-option-ico" aria-hidden="true">📱</span> Conexión móvil</button>
+    </div>
+
+    <div class="pn-wallet">
+      <div class="pn-wallet-item">
+        <span class="pn-wallet-label">Saldo</span>
+        <span class="pn-wallet-value mono" id="pn-balance">$0.00</span>
+      </div>
+      <span class="pn-wallet-sep" aria-hidden="true"></span>
+      <div class="pn-wallet-item">
+        <span class="pn-wallet-label">Puntos</span>
+        <span class="pn-wallet-value mono" id="pn-points">0</span>
+      </div>
+      <span class="pn-wallet-sep" aria-hidden="true"></span>
+      <div class="pn-remote hidden" id="pn-remote" role="status" aria-live="polite">
+        <span class="dot dot--info" aria-hidden="true"></span>
+        <span class="pn-remote-text">Soporte remoto activo</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="pn-compact hidden" id="pn-compact" aria-label="Resumen compacto">
+    <div class="pn-compact-clock" id="pn-c-clock">
+      <span class="pn-compact-title" id="pn-c-title">Tiempo de sesión</span>
+      <strong class="pn-compact-time mono" id="pn-c-time">00:00:00</strong>
+      <div class="pn-compact-metrics">
+        <span><small>Costo</small><b id="pn-c-cost">$0.00</b></span>
+        <span><small>Restante</small><b id="pn-c-remaining">Ilimitada</b></span>
+        <span><small>Tarifa</small><b id="pn-c-rate">$0.00 / h</b></span>
+      </div>
+    </div>
+    <div class="pn-compact-banner" id="pn-c-banner" hidden><img id="pn-c-banner-img" alt=""></div>
+    <div class="pn-compact-actions" id="pn-c-actions"></div>
+  </section>
+
+  <div class="pn-mini hidden" id="pn-mini">
+    <button class="pn-mini-ico" id="pn-mini-games" type="button" title="Menú de juegos" aria-label="Menú de juegos">
+      <span aria-hidden="true">🎮</span>
+    </button>
+    <span class="pn-mini-dot" aria-hidden="true"></span>
+    <div class="pn-mini-meta">
+      <strong id="pn-mini-user">Cliente</strong>
+      <span class="pn-mini-time mono" id="pn-mini-time">00:00:00</span>
+    </div>
+    <span class="pn-mini-balance mono" id="pn-mini-balance">$0.00</span>
+    <button class="btn btn--sm btn--primary" id="pn-mini-expand" type="button">Abrir</button>
+  </div>
+
+  <!-- ── Pared de PCs (solo en el dashboard compacto) ──────────────────────── -->
+  <div class="pn-wall hidden" id="pn-wall" role="list" aria-label="Equipos del local"></div>
+
+  <!-- ── Cuerpo: reloj de sesión + avisos/beneficios ──────────────────────── -->
+  <div class="pn-scale" id="pn-scale"><main class="pn-main pn-dash" id="pn-dash">
+    <section class="pn-ads" id="pn-ads" hidden aria-label="Publicidad">
+      <img id="pn-ads-img" alt="Publicidad">
+    </section>
+    <section class="pn-clock card" id="pn-clock-card" aria-label="Reloj de la sesión">
+      <div class="pn-clock-head">
+        <span class="pn-clock-title" id="pn-clock-title">Tiempo de sesión</span>
+        <span class="badge pn-status badge--ok" id="pn-status">En uso</span>
+      </div>
+
+      <div class="pn-clock-time mono" id="pn-clock" role="timer" aria-live="off">00:00:00</div>
+
+      <div class="pn-metrics">
+        <div class="pn-metric pn-metric--cost">
+          <span class="pn-metric-label">Costo</span>
+          <span class="pn-metric-value mono" id="pn-cost">$0.00</span>
+          <span class="pn-cost-hint hidden" id="pn-cost-hint"></span>
+        </div>
+        <div class="pn-metric">
+          <span class="pn-metric-label" id="pn-label-remaining">Restante</span>
+          <span class="pn-metric-value mono" id="pn-remaining">—</span>
+        </div>
+        <div class="pn-metric">
+          <span class="pn-metric-label">Tarifa</span>
+          <span class="pn-metric-value mono" id="pn-rate">$0.00/h</span>
+        </div>
+      </div>
+
+      <!-- Tarifador por bloques fijos + tolerancia (chips informativos) -->
+      <div class="pn-billing-chips hidden" id="pn-billing-chips">
+        <span class="badge pn-billing-chip hidden" id="pn-chip-tolerance">Tolerancia: 0 min</span>
+        <span class="badge pn-billing-chip pn-billing-chip--block hidden" id="pn-chip-block">Bloque: 0 min</span>
+        <span class="badge pn-billing-chip pn-billing-chip--rules hidden" id="pn-chip-rules">Reglas de cobro</span>
+      </div>
+
+      <div class="pn-progress" id="pn-progress" hidden>
+        <div class="pn-progress-fill" id="pn-progress-fill"></div>
+      </div>
+
+      <p class="pn-clock-note" id="pn-clock-note">
+        El tiempo y el costo se calculan en este equipo; se ajustan con el servidor.
+      </p>
+    </section>
+
+      <section class="pn-notices card" id="pn-notices-card" aria-label="Avisos del operador">
+        <div class="pn-card-head">
+          <h3 class="pn-card-title">Avisos</h3>
+          <span class="badge pn-unread hidden" id="pn-unread">0</span>
+        </div>
+        <ul class="pn-list scroll" id="pn-notices"></ul>
+        <p class="pn-empty" id="pn-notices-empty">Sin avisos del operador.</p>
+      </section>
+
+      <section class="pn-orders card" id="pn-orders-card" aria-label="Mis pedidos de cafetería">
+        <div class="pn-card-head">
+          <h3 class="pn-card-title">Mis pedidos</h3>
+          <span class="badge pn-orders-badge hidden" id="pn-orders-badge">0</span>
+        </div>
+        <ul class="pn-list scroll" id="pn-orders"></ul>
+        <p class="pn-empty" id="pn-orders-empty">Sin pedidos recientes.</p>
+      </section>
+
+      <section class="pn-perks card" id="pn-perks-card" aria-label="Beneficios del nivel">
+        <div class="pn-card-head">
+          <h3 class="pn-card-title">Beneficios de tu nivel</h3>
+          <span class="pn-perk-tier" id="pn-perk-tier"></span>
+        </div>
+        <ul class="pn-list scroll" id="pn-perks"></ul>
+        <p class="pn-empty" id="pn-perks-empty">Sin promociones activas para tu nivel.</p>
+      </section>
+
+
+  <!-- ── Acciones de sesión ───────────────────────────────────────────────── -->
+  <footer class="pn-actions" id="pn-actions" aria-label="Acciones de la sesión">
+    <button class="btn pn-action" id="pn-act-games" type="button" title="Menú de juegos" aria-label="Menú de juegos">
+      <span class="pn-action-ico" aria-hidden="true">🎮</span>
+      <span class="pn-action-label">Menú de juegos</span>
+    </button>
+    <button class="btn pn-action" id="pn-act-print" type="button" title="Imprimir" aria-label="Imprimir">
+      <span class="pn-action-ico" aria-hidden="true">🖨️</span>
+      <span class="pn-action-label">Imprimir</span>
+    </button>
+    <button class="btn pn-action" id="pn-act-cafeteria" type="button" title="Cafetería" aria-label="Cafetería">
+      <span class="pn-action-ico" aria-hidden="true">☕</span>
+      <span class="pn-action-label">Cafetería</span>
+    </button>
+    <button class="btn pn-action" id="pn-act-chat" type="button" title="Chat / Soporte" aria-label="Chat y soporte">
+      <span class="pn-action-ico" aria-hidden="true">💬</span>
+      <span class="pn-action-label">Chat / Soporte</span>
+    </button>
+    <button class="btn btn--danger pn-action" id="pn-act-logout" type="button" title="Cerrar sesión" aria-label="Cerrar sesión">
+      <span class="pn-action-ico" aria-hidden="true">⏻</span>
+      <span class="pn-action-label">Cerrar sesión</span>
+    </button>
+  </footer>
+  </main></div>
+
+
+
+
+  <!-- Imágenes opcionales del panel compacto (se configuran en el admin) -->
+  <div class="pn-banner" id="pn-banner" aria-hidden="true">
+    <img class="pn-banner-img" id="pn-banner-img" alt="">
+  </div>
+
+  <div class="pn-modal hidden" id="pn-modal-profile">
+    <div class="pn-modal-card">
+      <h3>Editar mi perfil</h3>
+      <p class="pn-modal-hint">Podés cambiar tu nombre visible y tu PIN de acceso.</p>
+      <label class="pn-field"><span>Nombre</span><input type="text" id="pn-profile-name" maxlength="80" autocomplete="off"></label>
+      <label class="pn-field"><span>PIN nuevo (4 a 8 dígitos)</span><input type="password" id="pn-profile-pin" maxlength="8" inputmode="numeric" autocomplete="new-password"></label>
+      <div class="pn-modal-actions">
+        <button class="btn btn--sm" type="button" data-close="pn-modal-profile">Cancelar</button>
+        <button class="btn btn--sm btn--primary" type="button" id="pn-profile-save">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pn-modal hidden" id="pn-modal-transfer">
+    <div class="pn-modal-card">
+      <h3>Traspasar saldo</h3>
+      <p class="pn-modal-hint">Pasale saldo a otro cliente. Se descuenta de tu cuenta al instante.</p>
+      <label class="pn-field"><span>Usuario destino</span><input type="text" id="pn-transfer-user" maxlength="60" autocomplete="off"></label>
+      <label class="pn-field"><span>Monto</span><input type="number" id="pn-transfer-amount" min="0.01" step="0.01" value="0.00"></label>
+      <div class="pn-modal-actions">
+        <button class="btn btn--sm" type="button" data-close="pn-modal-transfer">Cancelar</button>
+        <button class="btn btn--sm btn--primary" type="button" id="pn-transfer-send">Traspasar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pn-modal hidden" id="pn-modal-station">
+    <div class="pn-modal-card">
+      <h3>Cambiar de terminal</h3>
+      <p class="pn-modal-hint">Estas PCs están libres. Para mover tu sesión, pedíselo al operador desde el administrador.</p>
+      <div class="pn-stations" id="pn-station-list"></div>
+      <div class="pn-modal-actions">
+        <button class="btn btn--sm" type="button" data-close="pn-modal-station">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+  <!-- ── Conexión móvil (QR del portal) ────────────────────────────────────── -->
+  <div class="pn-modal hidden" id="pn-modal-mobile">
+    <div class="pn-modal-card pn-mobile-card">
+      <div class="pn-mobile-head">
+        <h3>Conexión móvil</h3>
+        <button class="btn btn--sm btn--ghost" type="button" data-close="pn-modal-mobile" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="pn-modal-hint">Escaneá el QR con tu celular y entrá con tu usuario para ver el menú, tu saldo, puntos y apartar PCs.</p>
+      <div class="pn-mobile-body">
+        <img id="pn-mobile-qr" alt="QR del portal" src="">
+        <div class="pn-mobile-info">
+          <span class="pn-mobile-url" id="pn-mobile-url">—</span>
+          <ol class="pn-mobile-steps">
+            <li>Abrí la cámara del celular.</li>
+            <li>Escaneá el código.</li>
+            <li>Entrá con tu usuario y contraseña.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>

@@ -1,0 +1,96 @@
+<!-- ============================================================================
+     apartados.html — Apartados (reservas de PCs por fecha y hora)
+     Prefijo de ids/clases: apt-
+     ========================================================================== -->
+
+<section class="apt-page" id="screen-apartados">
+
+  <header class="apt-head">
+    <div class="apt-head__title">
+      <h2>Apartados</h2>
+      <p class="apt-head__sub">Reservá una PC por fecha y hora. Se avisa si el horario ya está ocupado.</p>
+    </div>
+    <div class="spacer"></div>
+    <div class="apt-head__acts">
+      <label class="apt-date">
+        <span class="muted">Día</span>
+        <input id="apt-date" class="input" type="date">
+      </label>
+      <button class="btn" id="apt-today" type="button" title="Ir al día de hoy">Hoy</button>
+      <button class="btn" id="apt-refresh" type="button" title="Volver a cargar">↻ Actualizar</button>
+      <button class="btn btn--primary" id="apt-new" type="button">+ Nuevo apartado</button>
+    </div>
+  </header>
+
+  <div class="apt-layout">
+    <div class="card apt-grid-card">
+      <div class="apt-grid-scroll" id="apt-grid-scroll">
+        <table class="apt-grid" id="apt-grid" aria-label="Agenda de apartados">
+          <thead id="apt-grid-head"></thead>
+          <tbody id="apt-grid-body"></tbody>
+        </table>
+      </div>
+      <p class="apt-hint muted" id="apt-hint">Clic en una casilla libre para apartar esa PC a esa hora.</p>
+    </div>
+
+    <aside class="card apt-side">
+      <div class="apt-side__head">
+        <h3>Apartados del día</h3>
+        <span class="badge" id="apt-count">0</span>
+      </div>
+      <ul class="apt-list" id="apt-list"></ul>
+      <p class="apt-empty muted" id="apt-empty">Sin apartados para este día.</p>
+    </aside>
+  </div>
+
+  <div class="apt-state" id="apt-loading" hidden>
+    <span class="muted">Cargando agenda…</span>
+  </div>
+</section>
+
+<dialog class="apt-dialog" id="apt-dialog">
+  <form method="dialog" class="apt-form" id="apt-form">
+    <h3 id="apt-dialog-title">Nuevo apartado</h3>
+
+    <label class="field">
+      <span>Cliente</span>
+      <input id="apt-client" class="input" type="text" maxlength="120" placeholder="Nombre del cliente" required>
+    </label>
+
+    <div class="apt-form__row">
+      <label class="field">
+        <span>Teléfono (opcional)</span>
+        <input id="apt-phone" class="input" type="text" maxlength="40" placeholder="55 1234 5678">
+      </label>
+      <label class="field">
+        <span>PC</span>
+        <select id="apt-station" class="input" required></select>
+      </label>
+    </div>
+
+    <div class="apt-form__row">
+      <label class="field">
+        <span>Desde</span>
+        <input id="apt-start" class="input" type="datetime-local" required>
+      </label>
+      <label class="field">
+        <span>Hasta</span>
+        <input id="apt-end" class="input" type="datetime-local" required>
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Nota (opcional)</span>
+      <input id="apt-notes" class="input" type="text" maxlength="400" placeholder="Ej: viene con su hermano">
+    </label>
+
+    <p class="apt-form__error" id="apt-error" hidden></p>
+
+    <footer class="apt-form__acts">
+      <button class="btn" id="apt-cancel" type="button">Cancelar</button>
+      <button class="btn btn--danger" id="apt-delete" type="button" hidden>Eliminar</button>
+      <div class="spacer"></div>
+      <button class="btn btn--primary" id="apt-save" type="submit">Guardar apartado</button>
+    </footer>
+  </form>
+</dialog>

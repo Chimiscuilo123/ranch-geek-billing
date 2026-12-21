@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <!-- integración Ranch-Geek: CSP del cliente (todo same-origin, sin esquema de medios propio) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ranch Geek - Menú de juegos</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="pageScroll">
+  <div id="proceduralContinuous" aria-hidden="true"></div>
+  <div id="wallpaper"></div>
+  <div id="wallpaper2"></div>
+  <video id="bgVideoLanding" class="bg-video" muted loop playsinline preload="auto"></video>
+  <div id="proceduralLanding" class="procedural-bg" aria-hidden="true"></div>
+
+  <div id="shell" class="hidden">
+    <!-- barra superior -->
+    <header class="topbar">
+      <div class="brand">
+        <img id="brandLogo" alt="" class="brand-logo" />
+        <div class="brand-text">
+          <div id="brandShop" class="brand-shop">RANCH GEEK</div>
+          <div id="brandBranch" class="brand-branch"></div>
+          <button id="btnSaveLoad" class="save-load-link hidden">GUARDAR Y CARGAR</button>
+        </div>
+      </div>
+      <div class="window-actions">
+        <button id="btnDashboard" class="win-btn hidden" title="Dashboard">&#9638;</button>
+        <button id="btnMinimize" class="win-btn" title="Minimizar">&#8211;</button>
+        <button id="btnClose" class="win-btn win-close" title="Cerrar">&#10005;</button>
+      </div>
+      <div class="clock" id="clockBox">
+        <div class="clock-time" id="clockTime">--:--</div>
+        <div class="clock-date" id="clockDate"></div>
+      </div>
+    </header>
+
+    <!-- accesos rápidos -->
+    <aside class="quickbar" id="quickbar"></aside>
+
+    <!-- tarifas -->
+    <aside class="rates" id="ratesPanel">
+      <div class="rates-title">TARIFAS</div>
+      <div class="rates-body" id="ratesBody"></div>
+    </aside>
+
+    <aside class="anox-rail" id="anoxRail">
+      <section class="anox-rail-block">
+        <h3>TENDENCIAS</h3>
+        <div id="anoxTrending" class="anox-trending"></div>
+      </section>
+      <section class="anox-rail-block">
+        <h3>ACCESOS RÁPIDOS</h3>
+        <div id="anoxQuick" class="anox-quick"></div>
+      </section>
+      <section class="anox-rail-block">
+        <h3>SISTEMA</h3>
+        <div id="anoxSystem" class="anox-system"></div>
+      </section>
+    </aside>
+
+    <!-- centro -->
+    <main class="landing">
+      <div id="auroraHome" class="aurora-home hidden"></div>
+      <div id="anoxHome" class="anox-home"></div>
+      <div class="hero">
+        <img id="heroLogo" class="hero-logo" alt="" />
+        <div class="hero-name" id="heroName"></div>
+        <div class="hero-tagline" id="heroTagline"></div>
+      </div>
+
+      <section class="shelf" id="trendingShelf">
+        <div class="shelf-title">JUEGOS DESTACADOS</div>
+        <div class="shelf-sub">LOS MÁS JUGADOS</div>
+        <div class="shelf-row" id="trendingRow"></div>
+      </section>
+
+      <section class="shelf" id="favoritesShelf">
+        <div class="shelf-title">FAVORITOS</div>
+        <div class="shelf-sub">TU SELECCIÓN</div>
+        <div class="shelf-row" id="favoritesRow"></div>
+      </section>
+
+      <section class="shelf" id="gameOfDayShelf">
+        <div class="shelf-title">JUEGO DEL DÍA</div>
+        <div class="shelf-sub">RECOMENDADO</div>
+        <div class="shelf-row" id="gameOfDayRow"></div>
+      </section>
+
+      <button class="btn-library" id="btnLibrary">VER TODOS LOS JUEGOS Y APLICACIONES</button>
+    </main>
+
+    <!-- pie -->
+    <footer class="bottombar">
+      <div class="rules" id="rulesPanel">
+        <div class="rules-title">REGLAS DEL LOCAL</div>
+        <ul id="rulesList"></ul>
+      </div>
+      <div class="ticker" id="tickerWrap">
+        <div class="ticker-track" id="tickerTrack"></div>
+      </div>
+      <div class="player-chip" id="playerChip">
+        <button class="player-login" id="btnPlayer">Iniciar sesión</button>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- biblioteca -->
+  <div class="overlay" id="libraryOverlay">
+    <div class="library-bg" id="libraryBg"></div>
+    <video id="bgVideoLibrary" class="bg-video video-library" muted loop playsinline preload="auto"></video>
+    <div id="proceduralLibrary" class="procedural-bg" aria-hidden="true"></div>
+    <div class="overlay-head">
+      <div class="overlay-title">BIBLIOTECA</div>
+      <input id="searchInput" class="search" type="text" placeholder="Buscar juego o aplicación..." />
+      <button class="btn ghost" id="btnCloseLibrary">Cerrar</button>
+    </div>
+    <div class="lib-tabs" id="libTabs"></div>
+    <div class="library-grid" id="libraryGrid"></div>
+  </div>
+  </div>
+
+  <!-- pantalla de inicio de juego (splash) -->
+  <div class="splash hidden" id="splashOverlay">
+    <div class="splash-bg" id="splashBg"></div>
+    <div class="splash-tint" id="splashTint"></div>
+    <div class="splash-content">
+      <img class="splash-image hidden" id="splashImage" alt="" />
+      <div class="splash-title" id="splashTitle"></div>
+      <div class="splash-sub" id="splashSub">Iniciando juego...</div>
+    </div>
+  </div>
+
+  <!-- detalle -->
+  <div class="drawer hidden" id="detailDrawer">
+    <div class="drawer-inner" id="detailBody"></div>
+  </div>
+
+  <!-- modal login -->
+  <div class="modal hidden" id="authModal">
+    <div class="modal-box">
+      <div class="modal-title" id="authTitle">INICIAR SESIÓN</div>
+      <label class="field"><span>Usuario</span><input id="authUser" type="text" autocomplete="off" /></label>
+      <label class="field"><span>Contrasena</span><input id="authPass" type="password" /></label>
+      <div class="modal-error" id="authError"></div>
+      <div class="modal-actions">
+        <button class="btn ghost hidden" id="btnAuthSwitch">Crear cuenta</button>
+        <button class="btn ghost" id="btnAuthCancel">Cancelar</button>
+        <button class="btn primary" id="btnAuthGo">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- modal cambiar contraseña -->
+  <div class="modal hidden" id="passModal">
+    <div class="modal-box">
+      <div class="modal-title">CAMBIAR CONTRASEÑA</div>
+      <label class="field"><span>Contraseña actual</span><input id="passOld" type="password" /></label>
+      <label class="field"><span>Nueva contraseña</span><input id="passNew" type="password" /></label>
+      <div class="modal-error" id="passError"></div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="btnPassCancel">Cancelar</button>
+        <button class="btn primary" id="btnPassSave">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- modal mis juegos -->
+  <div class="modal hidden" id="myGamesModal">
+    <div class="modal-box wide">
+      <div class="modal-title">MIS JUEGOS Y PARTIDAS</div>
+      <div id="myGamesBody" class="mygames-body"></div>
+      <div class="modal-actions"><button class="btn ghost" id="btnMyGamesClose">Cerrar</button></div>
+    </div>
+  </div>
+
+
+  <div id="toast" class="toast"></div>
+  <!-- integración Ranch-Geek: webview-api.js es nuestro shim (window.api → /native/menu/*) -->
+  <script src="webview-api.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

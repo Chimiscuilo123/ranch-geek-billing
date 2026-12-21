@@ -1,0 +1,31 @@
+﻿VSVersionInfo(
+  ffi=FixedFileInfo(
+    filevers=(1, 1, 1, 0),
+    prodvers=(1, 1, 1, 0),
+    mask=0x3f,
+    flags=0x0,
+    OS=0x40004,
+    fileType=0x1,
+    subtype=0x0,
+    date=(0, 0)
+  ),
+  kids=[
+    StringFileInfo([
+      StringTable(
+        '040904B0',
+        [
+          StringStruct('CompanyName', 'Ranch-Geek'),
+          StringStruct('FileDescription', 'Ranch-Geek Cliente'),
+          StringStruct('FileVersion', '1.1.1.0'),
+          StringStruct('InternalName', 'RanchGeekCliente'),
+          StringStruct('LegalCopyright', 'Copyright (c) 2026 Ranch-Geek'),
+          StringStruct('OriginalFilename', 'RanchGeekCliente.exe'),
+          StringStruct('ProductName', 'Ranch-Geek Billing'),
+          StringStruct('ProductVersion', '1.1.1.0'),
+          StringStruct('Comments', 'Cliente kiosco Ranch-Geek Billing (WebView2)')
+        ]
+      )
+    ]),
+    VarFileInfo([VarStruct('Translation', [1033, 1200])])
+  ]
+)

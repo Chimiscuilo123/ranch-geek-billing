@@ -1,0 +1,182 @@
+<!-- ============================================================================
+     juegos.html — pantalla Juegos del admin (catálogo del menú de la estación)
+     app.js la inyecta dentro de #screen-root y juegos.js cablea todo por id.
+     Sin datos dinámicos en el marcado: todo se escribe con textContent desde
+     juegos.js (contrato §0.5). Prefijo de ids/clases: jue-
+     ========================================================================== -->
+
+<section class="jue-page" id="screen-juegos" data-jue-tab="catalogo">
+
+  <!-- ── Cabecera ─────────────────────────────────────────────────────────── -->
+  <header class="jue-head">
+    <div class="jue-head__text">
+      <h2>Juegos</h2>
+      <p class="jue-head__sub">Catálogo del menú de la estación y ajustes de la portada.</p>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="jue-head__badges" aria-live="polite">
+      <span class="badge" id="jue-badge-count">0 juegos</span>
+      <span class="badge badge--warn" id="jue-badge-fav">0 favoritos</span>
+    </div>
+
+    <div class="jue-head__acts">
+      <button class="btn" id="jue-new" type="button">+ Nuevo juego</button>
+      <button class="btn" id="jue-import" type="button">Importar games.json</button>
+      <button class="btn" id="jue-import-menu" type="button">Importar config.json</button>
+      <span class="jue-status" id="jue-status" data-state="saving" role="status">Cargando…</span>
+      <button class="btn btn--primary" id="jue-save" type="button" disabled>Guardar</button>
+    </div>
+  </header>
+
+  <!-- ── Pestañas internas: catálogo / panel original del menú ────────────── -->
+  <nav class="adm-tabs jue-tabs" id="jue-tabs" role="tablist" aria-label="Secciones de Juegos">
+    <button class="jue-tab is-on" type="button" role="tab" data-jue-tab="catalogo" aria-selected="true">Catálogo</button>
+    <button class="jue-tab" type="button" role="tab" data-jue-tab="ajustes" aria-selected="false">Ajustes del menú</button>
+        <button class="jue-tab" type="button" role="tab" data-jue-tab="cuentas" aria-selected="false">Cuentas y robots</button>
+  </nav>
+
+  <div class="jue-panel" id="jue-panel-catalogo" data-jue-panel="catalogo" role="tabpanel">
+
+  <!-- ── Error de carga (con reintento) ───────────────────────────────────── -->
+  <div class="card jue-error" id="jue-error" role="alert" hidden>
+    <span class="jue-error__icon" aria-hidden="true">⚠</span>
+    <p class="jue-error__text" id="jue-error-text">No se pudo cargar el catálogo.</p>
+    <button class="btn btn--sm" id="jue-retry" type="button">Reintentar</button>
+  </div>
+
+  <!-- ── Buscador y filtros ───────────────────────────────────────────────── -->
+  <div class="card jue-toolbar">
+    <label class="jue-search" for="jue-search">
+      <span class="jue-search__icon" aria-hidden="true">⌕</span>
+      <input
+        class="input jue-search__input"
+        id="jue-search"
+        type="search"
+        placeholder="Buscar por título, id, género, editor o ruta…"
+        autocomplete="off"
+        spellcheck="false">
+    </label>
+
+    <label class="jue-filter" for="jue-filter-genre">
+      <span class="jue-sr">Género</span>
+      <select class="input jue-select" id="jue-filter-genre">
+        <option value="">Todos los géneros</option>
+      </select>
+    </label>
+
+    <label class="jue-filter" for="jue-filter-type">
+      <span class="jue-sr">Tipo</span>
+      <select class="input jue-select" id="jue-filter-type">
+        <option value="all">Todos los tipos</option>
+        <option value="exe">Ejecutables</option>
+        <option value="web">Web</option>
+      </select>
+    </label>
+
+    <label class="jue-filter" for="jue-filter-category">
+      <span class="jue-sr">Categoría</span>
+      <select class="input jue-select" id="jue-filter-category">
+        <option value="">Todas las categorías</option>
+      </select>
+    </label>
+
+    <div class="spacer"></div>
+    <span class="muted jue-count-info" id="jue-count-info">—</span>
+  </div>
+
+  <div class="card jue-cat-toolbar">
+    <button class="btn btn--sm" id="jue-categories" type="button">Categorías</button>
+    <button class="btn btn--sm" id="jue-select-all" type="button">Seleccionar todos</button>
+    <button class="btn btn--sm btn--danger" id="jue-delete-selected" type="button" disabled>Eliminar seleccionados</button>
+    <div class="spacer"></div>
+    <button class="btn btn--sm" id="jue-steam" type="button" aria-haspopup="menu" title="Completar metadatos desde Steam, RAWG o SteamGridDB">Actualizar metadatos ▾</button>
+  </div>
+
+  <div class="card jue-dropzone" id="jue-dropzone" role="button" tabindex="0"
+       aria-label="Agregar juegos arrastrando ejecutables .exe">
+    <span class="jue-dropzone__icon" aria-hidden="true">⬇</span>
+    <div class="jue-dropzone__text">
+      <strong>Arrastrá ejecutables de juegos acá</strong>
+      <span class="muted">Se agregan al catálogo y se busca la carátula empaquetada por título o appId. También podés hacer click para elegir archivos .exe.</span>
+    </div>
+    <input class="jue-exe-input" id="jue-exe-input" type="file" accept=".exe" multiple hidden>
+  </div>
+
+  <!-- ── Tabla del catálogo ───────────────────────────────────────────────── -->
+  <div class="card jue-table-card">
+    <div class="scroll jue-table-wrap">
+      <table class="jue-table" aria-label="Catálogo de juegos">
+        <thead>
+          <tr>
+            <th scope="col" class="jue-col-select"><input type="checkbox" id="jue-select-all-box" aria-label="Seleccionar todos los juegos visibles"></th>
+            <th scope="col" class="jue-col-poster">Portada</th>
+            <th scope="col">Título</th>
+            <th scope="col">Categorías</th>
+            <th scope="col">Género</th>
+            <th scope="col" class="jue-col-type">Tipo</th>
+            <th scope="col">Ruta</th>
+            <th scope="col" class="jue-col-flag">Favorito</th>
+            <th scope="col" class="jue-col-flag">Activo</th>
+            <th scope="col" class="jue-col-order">Orden</th>
+            <th scope="col" class="jue-col-actions">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="jue-tbody"></tbody>
+      </table>
+
+      <div class="jue-state" id="jue-empty" hidden>
+        <span class="jue-state__icon" aria-hidden="true">🎮</span>
+        <h3 class="jue-state__title">Todavía no hay juegos</h3>
+        <p class="jue-state__text">
+          Importá el <span class="mono">games.json</span> del menú o creá el primer juego a mano.
+        </p>
+        <div class="jue-state__actions">
+          <button class="btn btn--primary" id="jue-empty-import" type="button">Importar games.json</button>
+          <button class="btn" id="jue-empty-new" type="button">+ Nuevo juego</button>
+        </div>
+      </div>
+
+      <div class="jue-state" id="jue-no-results" hidden>
+        <span class="jue-state__icon" aria-hidden="true">⌕</span>
+        <h3 class="jue-state__title">Sin coincidencias</h3>
+        <p class="jue-state__text">Ningún juego coincide con la búsqueda o los filtros aplicados.</p>
+      </div>
+
+      <div class="jue-state jue-state--loading" id="jue-loading" hidden>
+        <span class="jue-state__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <p class="jue-state__text">Cargando catálogo…</p>
+      </div>
+    </div>
+
+    <footer class="jue-foot">
+      <span class="muted" id="jue-foot-info">—</span>
+      <div class="spacer"></div>
+      <span class="badge jue-menu-summary" id="jue-menu-summary">Menú: —</span>
+    </footer>
+  </div>
+
+  <!-- Input de archivo global reutilizado por el importador -->
+  <input type="file" id="jue-file" accept=".json,application/json" hidden>
+
+  </div>
+
+  <div class="jue-panel" id="jue-panel-ajustes" data-jue-panel="ajustes" role="tabpanel" hidden>
+    <div class="jue-menuadmin">
+      <div class="jue-menuadmin__bar">
+        <p class="muted jue-menuadmin__hint">Panel original del menú: fondos de inicio/biblioteca, wallpapers y videos se editan acá. Guardá desde el propio panel.</p>
+        <button class="btn btn--sm" id="jue-menu-reload" type="button">Recargar panel</button>
+      </div>
+      <iframe
+        class="jue-menu-frame"
+        id="jue-menu-frame"
+        title="Ajustes del menú original"
+        loading="lazy"
+        src="about:blank"></iframe>
+    </div>
+  </div>
+      <div class="jue-panel" id="jue-panel-cuentas" data-jue-panel="cuentas" role="tabpanel" hidden></div>
+
+
+</section>

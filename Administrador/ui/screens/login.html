@@ -1,0 +1,33 @@
+<section class="screen adm-login" id="screen-login">
+  <div class="adm-login__card">
+    <div class="adm-login__brand">
+      <span class="adm-login__mark" aria-hidden="true">RG</span>
+      <div>
+        <h1 style="font-size: var(--fs-xl)">Ranch-Geek</h1>
+        <p class="adm-hint">Panel de administración</p>
+      </div>
+    </div>
+
+    <form id="lg-form" autocomplete="on" novalidate>
+      <div class="field">
+        <label for="lg-user">Usuario</label>
+        <input class="input" id="lg-user" name="username" type="text"
+               autocomplete="username" autofocus required spellcheck="false">
+      </div>
+      <div class="field" style="margin-top: var(--space-3)">
+        <label for="lg-pass">Contraseña</label>
+        <input class="input" id="lg-pass" name="password" type="password"
+               autocomplete="current-password" required>
+      </div>
+      <div class="adm-login__error" id="lg-error" role="alert" aria-live="polite"></div>
+      <button class="btn btn--primary btn--lg btn--block" id="lg-submit" type="submit">
+        Ingresar
+      </button>
+    </form>
+
+    <div class="row" style="justify-content: space-between; align-items: center;">
+      <span class="badge" id="lg-conn"><span class="dot" id="lg-conn-dot"></span><span id="lg-conn-text">Conectando…</span></span>
+      <small class="adm-hint" id="lg-hint"></small>
+    </div>
+  </div>
+</section>

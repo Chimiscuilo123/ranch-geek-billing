@@ -1,0 +1,53 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script src="/js/diag.js" defer></script>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' rgmedia:; img-src 'self' rgmedia: data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' rgmedia:;" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ranch Geek - Configurador</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="side-brand">
+        <div class="side-logo">RG</div>
+        <div>
+          <div class="side-title">RANCH GEEK</div>
+          <div class="side-sub">CONFIGURADOR</div>
+        </div>
+      </div>
+      <nav id="nav"></nav>
+      <div class="side-foot">
+        <div class="dot" id="dirtyDot"></div>
+        <span id="dirtyText">Sin cambios</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <h1 id="pageTitle">Identidad y marca</h1>
+        <div class="top-actions">
+          <select id="langSelect" class="lang-select" title="Idioma del configurador"></select>
+          <button class="btn ghost" id="btnReload">Recargar</button>
+          <button class="btn primary" id="btnSave">Guardar cambios</button>
+        </div>
+      </header>
+      <section class="content" id="content"></section>
+      <footer class="admin-footer">
+        <button id="btnRanchBrand" class="brand-link" title="Ranch-Geek">Ranch-Geek</button>
+      </footer>
+    </main>
+  </div>
+
+  <div class="modal hidden" id="modal">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="i18n.js"></script>
+  <script src="webview-api.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

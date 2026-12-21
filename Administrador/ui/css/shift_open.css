@@ -1,0 +1,98 @@
+/* shift_open.css — diálogo de apertura de turno (efectivo en caja) */
+
+.shift-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.shift-lead {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.shift-amount {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, #22c55e 55%, var(--border));
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgba(34, 197, 94, 0.22), transparent 60%),
+    var(--bg-elev);
+}
+
+.shift-amount__input::placeholder { color: var(--fg-muted); }
+
+.shift-amount__label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: #4ade80;
+  font-weight: 700;
+}
+
+.shift-amount__input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--fg);
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  padding: 0;
+}
+
+.shift-amount__input:focus {
+  outline: none;
+}
+
+.shift-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.shift-chip {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.shift-chip:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  color: var(--accent);
+}
+
+.shift-info {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.shift-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+.shift-open {
+  background: linear-gradient(135deg, #22c55e, #4ade80) !important;
+  border: none !important;
+  color: #04140a !important;
+  font-weight: 800;
+  box-shadow: 0 10px 24px rgba(34, 197, 94, 0.35);
+}

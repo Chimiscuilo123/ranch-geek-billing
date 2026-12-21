@@ -1,0 +1,24 @@
+{
+  "_comentario": "Config del cliente. Copiar a %LOCALAPPDATA%\\RanchGeekBilling\\cliente.json para sobreescribir por PC.",
+  "server_url": "",
+  "station_name": "",
+  "station_id": 0,
+  "monitor_port": 10099,
+  "allow_scan": true,
+  "capture_fps": 3,
+  "capture_quality": 55,
+  "capture_max_width": 1024,
+  "idle_pause_seconds": 30,
+  "kiosk": {
+    "enabled": true,
+    "block_win": true,
+    "block_alt_f4": true,
+    "block_alt_tab": true,
+    "block_ctrl_esc": true,
+    "block_ctrl_shift_esc": true,
+    "block_alt_esc": true,
+    "block_alt_space": true,
+    "disable_taskmgr": true,
+    "always_on_top": true
+  }
+}

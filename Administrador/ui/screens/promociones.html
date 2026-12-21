@@ -1,0 +1,75 @@
+﻿<!-- promociones.html — Promociones & Premios del admin web.
+     Datos dinámicos siempre con textContent desde promociones.js. -->
+<section class="screen promo-screen" id="screen-promociones" aria-labelledby="promo-title">
+  <div class="adm-page promo-page">
+
+    <header class="adm-page__head promo-head">
+      <div>
+        <h1 class="promo-title" id="promo-title">Promociones &amp; Premios</h1>
+        <p class="promo-subtitle muted">Descuentos, bonus, vigencia y catálogo de premios canjeables.</p>
+      </div>
+      <span class="promo-note" id="promo-note"></span>
+    </header>
+
+    <div class="promo-toolbar" role="toolbar" aria-label="Acciones de promociones">
+      <button class="btn btn--primary btn--sm" id="promo-new" type="button">＋ Nueva promoción</button>
+      <button class="btn btn--sm" id="promo-edit" type="button" disabled>✏ Editar</button>
+      <button class="btn btn--sm btn--danger" id="promo-delete" type="button" disabled>🗑 Eliminar</button>
+      <button class="btn btn--ghost btn--sm" id="promo-refresh" type="button">↻ Actualizar</button>
+    </div>
+
+    <div class="adm-tabs promo-tabs" role="tablist" aria-label="Promociones y premios">
+      <button class="adm-tabs__tab is-active" type="button" role="tab" data-promo-tab="promotions"
+              aria-selected="true" aria-controls="promo-panel-promotions" id="promo-tab-promotions">Promociones</button>
+      <button class="adm-tabs__tab" type="button" role="tab" data-promo-tab="rewards"
+              aria-selected="false" aria-controls="promo-panel-rewards" id="promo-tab-rewards" tabindex="-1">Premios</button>
+    </div>
+
+    <div class="promo-error card hidden" id="promo-error" role="alert">
+      <span id="promo-error-text"></span>
+    </div>
+
+    <section class="promo-panel" id="promo-panel-promotions" role="tabpanel" aria-labelledby="promo-tab-promotions">
+      <div class="promo-tablewrap">
+        <table class="adm-table promo-table" id="promo-table-promotions">
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Título</th>
+              <th scope="col" class="promo-num">Descuento %</th>
+              <th scope="col" class="promo-num">Minutos bonus</th>
+              <th scope="col" class="promo-num">Saldo bonus</th>
+              <th scope="col" class="promo-num">Compra mínima</th>
+              <th scope="col">Tier mínimo</th>
+              <th scope="col">Activa</th>
+              <th scope="col">Vigencia</th>
+              <th scope="col" class="promo-actions-col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="promo-body-promotions"></tbody>
+        </table>
+      </div>
+      <p class="adm-empty promo-empty" id="promo-empty-promotions" hidden>Sin promociones registradas.</p>
+    </section>
+
+    <section class="promo-panel" id="promo-panel-rewards" role="tabpanel" aria-labelledby="promo-tab-rewards" hidden>
+      <div class="promo-tablewrap">
+        <table class="adm-table promo-table" id="promo-table-rewards">
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Nombre</th>
+              <th scope="col" class="promo-num">Puntos</th>
+              <th scope="col" class="promo-num">Stock</th>
+              <th scope="col">Tier mínimo</th>
+              <th scope="col">Activa</th>
+              <th scope="col" class="promo-actions-col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="promo-body-rewards"></tbody>
+        </table>
+      </div>
+      <p class="adm-empty promo-empty" id="promo-empty-rewards" hidden>Sin premios registrados.</p>
+    </section>
+  </div>
+</section>

@@ -1,0 +1,166 @@
+﻿/* promociones.css — Promociones & Premios. Solo tokens, prefijo promo-. */
+.promo-page { display: flex; flex-direction: column; gap: var(--space-3); }
+
+.promo-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.promo-title { margin: 0; font-size: var(--fs-lg); font-weight: 700; color: var(--fg); }
+.promo-subtitle { margin: 2px 0 0; font-size: var(--fs-sm); }
+.promo-note { color: var(--fg-muted); font-size: var(--fs-xs); }
+
+.promo-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.promo-tabs { margin-top: var(--space-1); }
+.promo-panel[hidden] { display: none !important; }
+
+.promo-tablewrap {
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+}
+
+.promo-table { width: 100%; min-width: 980px; border-collapse: collapse; }
+.promo-table th { white-space: nowrap; }
+.promo-table td { vertical-align: middle; }
+.promo-table tr.is-selected { background: var(--accent-weak); }
+.promo-table tbody tr { cursor: pointer; }
+.promo-num { text-align: right; }
+.promo-actions-col { width: 150px; }
+.promo-row-actions { display: flex; align-items: center; gap: var(--space-1); }
+.promo-row-actions .btn { min-height: 30px; padding: 4px 8px; }
+.promo-vigencia { font-size: var(--fs-xs); color: var(--fg-muted); }
+.promo-actions { display: flex; align-items: center; gap: var(--space-2); }
+
+.promo-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-left: 3px solid var(--err);
+  color: var(--fg);
+}
+.promo-error.hidden { display: none !important; }
+
+.promo-form { display: flex; flex-direction: column; gap: var(--space-3); }
+.promo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.promo-grid .field { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.promo-grid .field--full { grid-column: 1 / -1; }
+.promo-grid .field label { font-size: var(--fs-xs); color: var(--fg-muted); font-weight: 600; }
+.promo-check { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-sm); }
+.promo-form-error { color: var(--err); font-size: var(--fs-sm); min-height: 1.2em; margin: 0; }
+.promo-img-preview { max-width: 180px; max-height: 120px; object-fit: contain; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-input); }
+.promo-img-preview[hidden] { display: none !important; }
+
+@media (max-width: 720px) {
+  .promo-grid { grid-template-columns: 1fr; }
+  .promo-table { min-width: 760px; }
+}
+
+/* ── Canjes pendientes y valor de los puntos ──────────────────────────────── */
+
+.promo-redemptions {
+  margin-top: 20px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.promo-redemptions .promo-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.promo-redemptions h2 {
+  margin: 0;
+  font-size: 1.02rem;
+  letter-spacing: -0.01em;
+}
+
+.promo-redemptions .promo-toolbar .btn { margin-left: auto; }
+
+.promo-redemptions .promo-note {
+  margin: 0;
+  color: var(--fg-dim);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.promo-redemptions__form {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(220px, 1.2fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.promo-redemptions__form .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.promo-redemptions__form .field > span,
+.promo-redemptions__form .field > label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-dim);
+}
+
+.promo-redemptions__form .btn {
+  height: 38px;
+  align-self: end;
+}
+
+.promo-redemptions__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.promo-redemption {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+}
+
+.promo-redemption strong {
+  min-width: 96px;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.promo-redemption span {
+  color: var(--fg-dim);
+  font-size: 13px;
+  flex: 1;
+  min-width: 0;
+}
+
+.promo-redemption__actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+@media (max-width: 900px) {
+  .promo-redemptions__form { grid-template-columns: minmax(0, 1fr); }
+  .promo-redemption { flex-wrap: wrap; }
+}

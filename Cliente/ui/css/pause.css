@@ -1,0 +1,199 @@
+/* ============================================================================
+   pause.css — pantalla de sesión pausada (pz-).
+   SOLO variables de tokens.css: ningún color literal.
+   Tarjeta centrada, reloj congelado, PIN y llamada al operador.
+   ========================================================================== */
+
+.pz-screen {
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.pz-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pz-orb {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 84vmax;
+  height: 84vmax;
+  margin: -42vmax 0 0 -42vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, var(--bg-input), transparent 62%);
+  opacity: 0.55;
+  will-change: transform;
+  animation: pz-breathe 16s var(--ease) infinite alternate;
+}
+html[data-idle="1"] .pz-orb { animation-play-state: paused; }
+
+@keyframes pz-breathe {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(0, -2vmax, 0) scale(1.04); }
+}
+
+.pz-wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 640px;
+}
+
+.pz-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-7) var(--space-6) var(--space-6);
+  text-align: center;
+  background: linear-gradient(180deg, var(--bg-elev), var(--bg-card));
+  animation: pz-in var(--dur-slow) var(--ease);
+}
+
+@keyframes pz-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.99); }
+  to   { opacity: 1; transform: none; }
+}
+
+.pz-state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 5px var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--bg-input);
+}
+.pz-state-text {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+}
+.pz-state-dot { box-shadow: 0 0 8px var(--warn); }
+
+.pz-title {
+  font-size: var(--fs-xl);
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+
+.pz-sub {
+  max-width: 42ch;
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+}
+
+.pz-clock {
+  margin: var(--space-2) 0 0;
+  font-size: clamp(56px, 8vw, 96px);
+  line-height: 0.95;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--warn);
+  white-space: nowrap;
+}
+
+.pz-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-size: var(--fs-sm);
+  color: var(--fg-muted);
+  min-height: 22px;
+}
+.pz-user {
+  max-width: 24ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-dim);
+  font-weight: 600;
+}
+.pz-sep { color: var(--fg-muted); }
+.pz-station { color: var(--fg-dim); }
+.pz-cost {
+  color: var(--fg-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.pz-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 360px;
+  margin-top: var(--space-2);
+}
+
+.pz-label {
+  text-align: left;
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+}
+
+.pz-input {
+  text-align: center;
+  font-size: var(--fs-lg);
+  letter-spacing: 0.24em;
+  font-family: var(--font-mono);
+  min-height: 54px;
+}
+.pz-input::placeholder {
+  letter-spacing: normal;
+  font-family: var(--font);
+  font-size: var(--fs-md);
+}
+
+.pz-error {
+  min-height: 20px;
+  margin: 0;
+  text-align: left;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--err);
+}
+
+.pz-call {
+  margin-top: var(--space-1);
+  min-height: 40px;
+  font-size: var(--fs-sm);
+}
+
+.pz-hint {
+  font-size: var(--fs-xs);
+  color: var(--fg-muted);
+}
+
+/* el botón de reanudar ocupa todo el ancho del formulario */
+.pz-form .btn { width: 100%; }
+
+@media (max-height: 820px) {
+  .pz-card { padding: var(--space-6) var(--space-5) var(--space-5); gap: var(--space-2); }
+  .pz-clock { font-size: clamp(48px, 7vw, 76px); }
+  .pz-title { font-size: var(--fs-lg); }
+  .pz-sub { font-size: var(--fs-xs); }
+}
+
+@media (max-height: 700px) {
+  .pz-clock { font-size: clamp(42px, 6vw, 64px); }
+  .pz-sub { display: none; }
+  .pz-card { padding: var(--space-5); }
+}

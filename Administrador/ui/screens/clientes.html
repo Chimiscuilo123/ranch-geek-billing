@@ -1,0 +1,135 @@
+<!-- ============================================================================
+     clientes.html — pantalla Clientes (UI-CLIENTES)
+     app.js la inyecta dentro de #screen-root y luego clientes.js cablea todo por id.
+     No hay datos dinámicos acá: todo texto se escribe con textContent desde
+     clientes.js (contrato §0.5: nunca innerHTML con datos del servidor).
+     Prefijo de ids/clases: cli-
+     ========================================================================== -->
+
+<section class="cli-page" id="screen-clientes">
+
+  <!-- ── Cabecera ─────────────────────────────────────────────────────────── -->
+  <header class="cli-head">
+    <div class="cli-head__title">
+      <h2>Clientes</h2>
+      <p class="cli-head__sub">Saldos, puntos, membresías y movimientos de la base de clientes.</p>
+    </div>
+    <div class="spacer"></div>
+    <div class="cli-head__acts">
+      <button class="btn" id="cli-refresh" type="button" title="Volver a cargar la lista desde el servidor">
+        ↻ Actualizar
+      </button>
+      <button class="btn btn--primary" id="cli-new" type="button" title="Dar de alta un cliente nuevo">
+        + Nuevo cliente
+      </button>
+    </div>
+  </header>
+
+  <!-- ── KPIs ─────────────────────────────────────────────────────────────── -->
+  <div class="cli-kpis" role="list" aria-label="Resumen de clientes">
+    <article class="card cli-kpi" role="listitem">
+      <span class="cli-kpi__label">Total de clientes</span>
+      <strong class="cli-kpi__value mono" id="cli-kpi-total">—</strong>
+      <span class="cli-kpi__hint" id="cli-kpi-total-hint">—</span>
+    </article>
+
+    <article class="card cli-kpi" role="listitem">
+      <span class="cli-kpi__label">Saldo en circulación</span>
+      <strong class="cli-kpi__value mono" id="cli-kpi-balance">—</strong>
+      <span class="cli-kpi__hint">Suma de los saldos de todos los clientes</span>
+    </article>
+
+    <article class="card cli-kpi" role="listitem">
+      <span class="cli-kpi__label">Puntos en circulación</span>
+      <strong class="cli-kpi__value mono" id="cli-kpi-points">—</strong>
+      <span class="cli-kpi__hint">Puntos canjeables acumulados</span>
+    </article>
+
+    <article class="card cli-kpi cli-kpi--warn" role="listitem">
+      <span class="cli-kpi__label">Membresías por vencer</span>
+      <strong class="cli-kpi__value mono" id="cli-kpi-expiring">—</strong>
+      <span class="cli-kpi__hint">Próximos 30 días</span>
+    </article>
+  </div>
+
+  <!-- ── Barra de búsqueda y filtro ──────────────────────────────────────── -->
+  <div class="card cli-toolbar">
+    <label class="cli-search" for="cli-search">
+      <span class="cli-search__icon" aria-hidden="true">⌕</span>
+      <input
+        class="input cli-search__input"
+        id="cli-search"
+        type="search"
+        placeholder="Buscar por nombre, usuario, email o teléfono…"
+        autocomplete="off"
+        spellcheck="false">
+    </label>
+
+    <div class="cli-seg" role="group" aria-label="Filtrar por estado">
+      <button class="cli-seg__btn cli-seg__btn--active" id="cli-filter-all" data-filter="all"
+              type="button" aria-pressed="true">Todos</button>
+      <button class="cli-seg__btn" id="cli-filter-active" data-filter="active"
+              type="button" aria-pressed="false">Activos</button>
+      <button class="cli-seg__btn" id="cli-filter-inactive" data-filter="inactive"
+              type="button" aria-pressed="false">Inactivos</button>
+    </div>
+
+    <div class="spacer"></div>
+    <button class="btn btn--sm" id="cli-pass-bulk" type="button"
+            title="Generar contraseña para los clientes activos sin contraseña conocida">Generar contraseñas faltantes</button>
+    <button class="btn btn--sm" id="cli-pin-bulk" type="button"
+            title="Generar PIN para los clientes activos sin PIN conocido">Generar PINs faltantes</button>
+    <span class="muted cli-toolbar__count" id="cli-count" aria-live="polite">—</span>
+  </div>
+
+  <!-- ── Tabla ───────────────────────────────────────────────────────────── -->
+  <div class="card cli-table-card">
+    <div class="scroll cli-scroll">
+      <table class="cli-table" aria-label="Listado de clientes">
+        <thead>
+          <tr>
+            <th scope="col">Cliente</th>
+            <th scope="col">Usuario</th>
+            <th scope="col">Nivel</th>
+            <th scope="col" class="cli-col-money">Saldo</th>
+            <th scope="col" class="cli-col-money">Puntos</th>
+            <th scope="col">Estado</th>
+            <th scope="col" class="cli-col-cred">Cuenta</th>
+            <th scope="col">Vence membresía</th>
+            <th scope="col" class="cli-col-actions">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="cli-tbody"></tbody>
+      </table>
+
+      <div class="cli-state" id="cli-empty" hidden>
+        <span class="cli-state__icon" aria-hidden="true">👥</span>
+        <h3 class="cli-state__title">Sin clientes para mostrar</h3>
+        <p class="cli-state__text" id="cli-empty-text">Todavía no hay clientes registrados.</p>
+      </div>
+
+      <div class="cli-state" id="cli-error" hidden>
+        <span class="cli-state__icon" aria-hidden="true">⚠</span>
+        <h3 class="cli-state__title">No se pudo cargar la lista</h3>
+        <p class="cli-state__text" id="cli-error-text">Revisá la conexión con el servidor e intentá de nuevo.</p>
+        <button class="btn btn--sm" id="cli-retry" type="button">Reintentar</button>
+      </div>
+
+      <div class="cli-state cli-state--loading" id="cli-loading" hidden>
+        <span class="cli-state__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <p class="cli-state__text">Cargando clientes…</p>
+      </div>
+    </div>
+
+    <footer class="cli-foot">
+      <span class="muted" id="cli-foot-info">—</span>
+      <div class="spacer"></div>
+      <div class="cli-pager">
+        <button class="btn btn--sm" id="cli-prev" type="button" disabled>‹ Anterior</button>
+        <span class="muted mono" id="cli-page">1 / 1</span>
+        <button class="btn btn--sm" id="cli-next" type="button" disabled>Siguiente ›</button>
+      </div>
+    </footer>
+  </div>
+
+</section>

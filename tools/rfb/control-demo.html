@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Estaciones · control</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070a10;
+      --card: #0f1726;
+      --line: #1e2a3f;
+      --fg: #e8eef7;
+      --dim: #8b9bb4;
+      --accent: #3b82f6;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #f87171;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: var(--fg);
+      background: radial-gradient(900px 500px at 20% -10%, rgba(59,130,246,.10), transparent 60%), var(--bg);
+    }
+    .top {
+      display: flex; align-items: center; gap: 12px; padding: 14px 20px;
+      border-bottom: 1px solid var(--line); background: rgba(9,13,21,.7);
+    }
+    .logo {
+      width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #2563eb, #7c3aed); font-weight: 800; font-size: 11px;
+    }
+    .top h1 { font-size: 15px; margin: 0; }
+    .top .sub { color: var(--dim); font-size: 12px; }
+    .top .right { margin-left: auto; font-size: 12px; color: var(--dim); display: flex; gap: 6px; align-items: center; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; padding: 18px 20px 30px; }
+    .card {
+      border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+      padding: 14px 16px; cursor: pointer; transition: border-color .15s, background .15s;
+    }
+    .card:hover { border-color: rgba(59,130,246,.6); background: #12203a; }
+    .card .name { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+    .card .ip { margin-top: 8px; color: var(--dim); font-family: Consolas, monospace; font-size: 12px; }
+
+    /* ── control ── */
+    #modal { position: fixed; inset: 0; display: none; z-index: 20; background: rgba(3,6,12,.92); }
+    #modal.open { display: flex; flex-direction: column; }
+    .head {
+      display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+      border-bottom: 1px solid var(--line); background: #0b1220;
+    }
+    .head .who { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+    .head .who strong { font-size: 14px; }
+    .head .who span { font-size: 11px; color: var(--dim); font-family: Consolas, monospace; }
+    .head .state { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--dim); }
+    .head .actions { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line);
+      background: transparent; color: var(--fg); border-radius: 8px; padding: 6px 10px;
+      font-size: 12px; cursor: pointer;
+    }
+    .btn:hover { background: rgba(59,130,246,.15); border-color: rgba(59,130,246,.5); }
+    .btn.icon { padding: 6px 9px; font-size: 14px; line-height: 1; }
+    .btn.close { border-color: rgba(248,113,113,.4); color: #fca5a5; }
+    .btn.close:hover { background: rgba(248,113,113,.14); }
+
+    .quickbar {
+      display: flex; align-items: center; gap: 6px; padding: 7px 14px;
+      border-bottom: 1px solid var(--line); background: #0a1120; flex-wrap: wrap;
+    }
+    .qbtn {
+      min-width: 30px; height: 28px; padding: 0 8px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--line); border-radius: 7px;
+      background: rgba(255,255,255,.02); color: #cfe3ff;
+      font-family: Consolas, monospace; font-size: 12px; cursor: pointer;
+    }
+    .qbtn:hover { background: rgba(59,130,246,.16); border-color: rgba(59,130,246,.55); }
+    .qbtn:active { transform: translateY(1px); }
+    .qbtn.wide { font-family: "Segoe UI", sans-serif; font-size: 11px; letter-spacing: .02em; }
+    .qbtn.ico { padding: 0 7px; }
+    .qbtn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .qsep { width: 1px; height: 18px; background: var(--line); margin: 0 4px; }
+
+    .menu {
+      position: absolute; top: 46px; right: 64px; min-width: 180px; z-index: 30;
+      background: #101a2b; border: 1px solid var(--line); border-radius: 10px; padding: 6px;
+      box-shadow: 0 16px 40px rgba(0,0,0,.5);
+    }
+    .menu button {
+      display: block; width: 100%; text-align: left; background: transparent; border: 0;
+      color: var(--fg); font-size: 12.5px; padding: 8px 10px; border-radius: 7px; cursor: pointer;
+    }
+    .menu button:hover { background: rgba(59,130,246,.16); }
+    .menu[hidden] { display: none; }
+
+    .view { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: #04060a; padding: 10px; }
+    .view iframe { width: 100%; height: 100%; border: 0; display: block; background: #000; }
+
+    .foot {
+      display: flex; align-items: center; gap: 10px; padding: 7px 14px;
+      border-top: 1px solid var(--line); background: #0b1220;
+      color: var(--dim); font-size: 11px;
+    }
+    .foot .clip { color: #9fb2cd; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 45%; }
+    .foot .right { margin-left: auto; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <span class="logo">RG</span>
+    <h1>Estaciones</h1>
+    <span class="sub">doble clic para controlar</span>
+    <div class="right"><span class="dot"></span> servidor en línea</div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div id="modal" role="dialog" aria-modal="true">
+    <div class="head">
+      <div class="who"><strong id="title">Control remoto</strong><span id="sub"></span></div>
+      <span class="state"><span class="dot" id="live-dot"></span><span id="live-text">conectando…</span></span>
+      <div class="actions">
+        <button class="btn icon" id="btn-paste" title="Pegar portapapeles local en la PC remota">📋</button>
+        <button class="btn icon" id="btn-copy" title="Copiar portapapeles remoto a este equipo">⤓</button>
+        <button class="btn icon" id="btn-full" title="Pantalla completa">⛶</button>
+        <button class="btn icon close" id="close" title="Cerrar control (Esc)">✕</button>
+      </div>
+    </div>
+
+    <div class="quickbar" id="quickbar">
+      <button class="qbtn" data-combo="0xFF1B" title="Esc">⎋</button>
+      <button class="qbtn" data-combo="0xFF09" title="Tab">⇥</button>
+      <button class="qbtn" data-combo="0xFF0D" title="Enter">↵</button>
+      <button class="qbtn" data-combo="0xFF08" title="Backspace">⌫</button>
+      <span class="qsep"></span>
+      <button class="qbtn ico" data-combo="0xFFE9,0xFFC1" title="Alt+F4 · cerrar ventana remota">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+      </button>
+      <button class="qbtn ico" data-combo="0xFFE9,0xFF09" title="Alt+Tab · cambiar de ventana">
+        <svg viewBox="0 0 24 24"><rect x="3" y="7" width="12" height="10" rx="2"/><rect x="9" y="3" width="12" height="10" rx="2"/></svg>
+      </button>
+      <button class="qbtn ico" data-combo="0xFFEB,0x64" title="Win+D · mostrar escritorio">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+      </button>
+      <button class="qbtn ico" data-combo="0xFFE3,0xFFE1,0xFF1B" title="Ctrl+Shift+Esc · Administrador de tareas">
+        <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h2M11 10h2M15 10h2M7 14h2M11 14h2"/><circle cx="17" cy="14" r="1"/></svg>
+      </button>
+      <button class="qbtn ico" data-combo="0xFFC2" title="F5 · actualizar">
+        <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>
+      </button>
+    </div>
+
+    <div class="view"><iframe id="view" title="Pantalla remota"></iframe></div>
+
+    <div class="foot">
+      <span id="f-res">—</span>
+      <span>·</span>
+      <span><b id="f-fps">—</b> fps</span>
+      <span class="clip" id="f-clip">portapapeles: —</span>
+      <span class="right">Esc para cerrar</span>
+    </div>
+  </div>
+
+  <script>
+    const stations = [
+      { name: 'PC-01', ip: '192.168.0.101', state: 'ok', label: 'Disponible' },
+      { name: 'PC-02', ip: '192.168.0.102', state: 'busy', label: 'En uso' },
+      { name: 'PC-03', ip: '192.168.0.103', state: 'busy', label: 'En uso' },
+      { name: 'PC-04', ip: '192.168.0.104', state: 'off', label: 'Apagada' },
+    ];
+    const COLORS = { ok: 'var(--ok)', busy: 'var(--warn)', off: 'var(--err)' };
+    const grid = document.getElementById('grid');
+    for (const st of stations) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.name = st.name;
+      card.style.opacity = st.state === 'off' ? '.55' : '1';
+      card.innerHTML = `<div class="name"><span class="dot" style="background:${COLORS[st.state]}"></span>${st.name}
+        <span style="margin-left:auto;font-weight:400;font-size:11px;color:var(--dim)">${st.label}</span></div>
+        <div class="ip">${st.ip}</div>`;
+      card.addEventListener('dblclick', () => openControl(st));
+      grid.appendChild(card);
+    }
+
+    const modal = document.getElementById('modal');
+    const iframe = document.getElementById('view');
+
+    const liveDot = document.getElementById('live-dot');
+    const liveText = document.getElementById('live-text');
+
+    function openControl(st) {
+      document.getElementById('title').textContent = st.name;
+      document.getElementById('sub').textContent = st.ip;
+      iframe.src = 'viewer.html?embed=1&v=4&station=' + encodeURIComponent(st.name);
+      modal.classList.add('open');
+      liveText.textContent = 'conectando…';
+      liveDot.style.background = 'var(--warn)';
+    }
+    function closeControl() {
+      modal.classList.remove('open');
+      iframe.src = 'about:blank';
+    }
+    document.getElementById('close').addEventListener('click', closeControl);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeControl(); });
+    const call = (fn) => { try { iframe.contentWindow.__rfb?.[fn]?.(); } catch (e) {} };
+    document.getElementById('btn-paste').addEventListener('click', () => call('pasteLocalToRemote'));
+    document.getElementById('btn-copy').addEventListener('click', () => call('copyRemoteToLocal'));
+    const sendCombo = (spec) => {
+      const keys = spec.split(',').map((n) => Number(n.trim())).filter((n) => Number.isFinite(n) && n > 0);
+      try { iframe.contentWindow.__rfb?.sendKeyCombo?.(keys); } catch (e) { /* sin visor */ }
+    };
+    for (const btn of document.querySelectorAll('.qbtn[data-combo]')) {
+      btn.addEventListener('click', () => sendCombo(btn.dataset.combo));
+    }
+
+    document.getElementById('btn-full').addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.();
+    });
+
+    window.addEventListener('message', (ev) => {
+      const d = ev.data;
+      if (!d || d.type !== 'rfb-state') return;
+      document.getElementById('f-res').textContent = d.width ? `${d.width}×${d.height}` : '—';
+      document.getElementById('f-fps').textContent = d.fps ?? '—';
+      document.getElementById('f-clip').textContent = d.clipboard ? 'portapapeles: ' + d.clipboard.slice(0, 60) : 'portapapeles: —';
+      if (d.frames > 0) { liveText.textContent = 'conectado'; liveDot.style.background = 'var(--ok)'; }
+    });
+
+    window.__demo = { openControl, stations };
+  </script>
+</body>
+</html>

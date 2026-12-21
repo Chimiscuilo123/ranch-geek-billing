@@ -1,0 +1,16 @@
+﻿# Admin web — dependencias del host.
+#
+# Lo que NO está y es intencional:
+#   PySide6 (~632 MB)  -> la UI es HTML/CSS/JS en WebView2
+#   opencv / numpy     -> el admin no captura pantalla
+#   mss / pynput       -> el admin no controla PCs por este proceso
+#
+# El admin es casi 100% HTTP: esto es todo lo que necesita.
+
+fastapi>=0.109
+uvicorn[standard]>=0.27
+httpx>=0.26
+websockets>=12.0
+pywebview>=5.0          # ventana WebView2 (EdgeChromium) en Windows
+openpyxl>=3.1           # lectura/escritura de .xlsx del catalogo de ventas
+psutil>=5.9

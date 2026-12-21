@@ -1,0 +1,523 @@
+<!-- ============================================================================
+     tarifas.html — pantalla de Tarifas del admin web (UI-REPORTES).
+     app.js inyecta este HTML dentro de #screen-root y luego llama a
+     ui/js/tarifas.js → mount(root, ctx, params).
+     No hay datos dinámicos acá: todo se escribe con textContent desde tarifas.js.
+     Prefijo de ids/clases: tar-
+     ========================================================================== -->
+
+<section class="screen tar-screen" id="screen-tarifas" aria-labelledby="tar-title">
+  <div class="adm-page tar-page">
+
+    <!-- ── Cabecera ───────────────────────────────────────────────────────── -->
+    <header class="adm-page__head tar-head">
+      <div class="tar-head__titles">
+        <h1 class="tar-title" id="tar-title">Tarifas</h1>
+        <p class="tar-subtitle">Grupos, precios por tiempo, paquetes, bonus y niveles de cliente.</p>
+      </div>
+      <div class="tar-head__actions">
+        <button class="btn" id="tar-refresh" type="button">Actualizar</button>
+      </div>
+    </header>
+
+    <!-- ── Pestañas ───────────────────────────────────────────────────────── -->
+    <nav class="adm-tabs tar-tabs" id="tar-tabs" role="tablist" aria-label="Secciones de tarifas">
+      <button class="tar-tab is-on" type="button" role="tab" data-tab="grupos" aria-selected="true">Grupos</button>
+      <button class="tar-tab" type="button" role="tab" data-tab="tarifas" aria-selected="false">Tarifas</button>
+      <button class="tar-tab" type="button" role="tab" data-tab="paquetes" aria-selected="false">Paquetes</button>
+      <button class="tar-tab" type="button" role="tab" data-tab="bonus" aria-selected="false">Bonus</button>
+      <button class="tar-tab" type="button" role="tab" data-tab="niveles" aria-selected="false">Niveles</button>
+      <button class="tar-tab" type="button" role="tab" data-tab="simulador" aria-selected="false">Simulador</button>
+      <button class="tar-tab" type="button" role="tab" data-tab="botones" aria-selected="false">Botones</button>
+      <button class="tar-tab" type="button" role="tab" data-tab="codigos" aria-selected="false">Códigos</button>
+    </nav>
+
+    <div class="tar-body scroll" id="tar-body">
+
+      <!-- ── Grupos (+ asignación de estaciones) ──────────────────────────── -->
+      <section class="tar-panel" data-panel="grupos" role="tabpanel" aria-label="Grupos">
+        <header class="tar-panel__head">
+          <h2 class="tar-panel__title">Grupos de estaciones</h2>
+          <span class="tar-note" id="tar-groups-note"></span>
+        </header>
+        <div class="tar-toolbar">
+          <button class="btn btn--primary btn--sm" type="button" data-action="new-group">Nuevo grupo</button>
+          <button class="btn btn--sm" type="button" data-action="edit-selected-group" data-toolbar="grupos" disabled>Editar</button>
+          <button class="btn btn--sm btn--danger" type="button" data-action="delete-selected-group" data-toolbar="grupos" disabled>Eliminar</button>
+          <button class="btn btn--ghost btn--sm" type="button" data-action="refresh-tab">↻ Actualizar</button>
+        </div>
+        <div class="tar-tablewrap">
+          <table class="adm-table tar-table" id="tar-groups-table">
+            <thead>
+              <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Icono</th>
+                <th scope="col">Descripción</th>
+                <th scope="col" class="tar-num">Tarifas</th>
+                <th scope="col" class="tar-num">PCs</th>
+                <th scope="col">Activo</th>
+                <th scope="col" class="tar-actions-col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tar-groups-body"></tbody>
+          </table>
+        </div>
+        <div class="tar-unavail" data-unavail="grupos" hidden>
+          <p class="tar-unavail__title">No disponible</p>
+          <p class="tar-unavail__detail"></p>
+        </div>
+        <p class="adm-empty tar-empty" data-empty="grupos" hidden>Sin grupos creados. Creá el primero con “Nuevo grupo”.</p>
+
+        <section class="tar-subsection" aria-label="Asignación de estaciones a grupos">
+          <header class="tar-subsection__head">
+            <h3 class="tar-subsection__title">Asignación de estaciones</h3>
+            <span class="tar-note" id="tar-assign-note">Cada PC pertenece a un solo grupo.</span>
+          </header>
+          <div class="tar-assign-form">
+            <label class="tar-field" for="tar-assign-station">
+              <span class="tar-field__label">Estación</span>
+              <select class="input tar-input" id="tar-assign-station"></select>
+            </label>
+            <label class="tar-field" for="tar-assign-group">
+              <span class="tar-field__label">Grupo</span>
+              <select class="input tar-input" id="tar-assign-group"></select>
+            </label>
+            <button class="btn btn--primary tar-assign-btn" id="tar-assign-btn" type="button" disabled>Asignar</button>
+          </div>
+          <div class="tar-tablewrap">
+            <table class="adm-table tar-table" id="tar-assign-table">
+              <thead>
+                <tr>
+                  <th scope="col">Estación</th>
+                  <th scope="col">Grupo</th>
+                </tr>
+              </thead>
+              <tbody id="tar-assign-body"></tbody>
+            </table>
+          </div>
+          <div class="tar-unavail" data-unavail="assign" hidden>
+            <p class="tar-unavail__title">No disponible</p>
+            <p class="tar-unavail__detail"></p>
+          </div>
+          <p class="adm-empty tar-empty" data-empty="assign" hidden>Sin estaciones asignadas todavía.</p>
+        </section>
+      </section>
+
+      <!-- ── Tarifas ──────────────────────────────────────────────────────── -->
+      <section class="tar-panel" data-panel="tarifas" role="tabpanel" aria-label="Tarifas" hidden>
+        <section class="tar-billing" id="tar-points" aria-labelledby="tar-points-title">
+          <header class="tar-billing__head">
+            <h2 class="tar-billing__title" id="tar-points-title">Valor de los puntos</h2>
+            <span class="tar-note" id="tar-points-status"></span>
+          </header>
+          <p class="tar-billing__intro">
+            Cuánto vale 1 punto al canjearlo por saldo. La forma de <strong>ganar</strong> puntos
+            (consumo por punto y multiplicador) se define en la pestaña <strong>Niveles</strong>.
+          </p>
+          <div class="tar-billing__grid">
+            <label class="tar-field" for="tar-points-value">
+              <span class="tar-field__label">Valor de 1 punto (moneda local)</span>
+              <input class="input tar-input" id="tar-points-value" type="number" min="0" step="0.01" inputmode="decimal">
+              <span class="tar-field__hint">Ej: 0.50 = un punto vale cincuenta centavos al canjearlo por saldo.</span>
+            </label>
+          </div>
+          <div class="tar-billing__actions">
+            <button class="btn" id="tar-points-go-niveles" type="button">Configurar en Niveles</button>
+            <button class="btn btn--primary" id="tar-points-save" type="button">Guardar puntos</button>
+          </div>
+        </section>
+
+        <section class="tar-billing" id="tar-billing" aria-labelledby="tar-billing-title">
+          <header class="tar-billing__head">
+            <h2 class="tar-billing__title" id="tar-billing-title">Sistema de cobro global</h2>
+            <span class="tar-note" id="tar-billing-note"></span>
+          </header>
+          <p class="tar-billing__intro" id="tar-billing-intro">
+            Se usa cuando la PC <strong>no tiene tarifa propia</strong>; si hay tarifa, manda la tarifa. También define la tolerancia y la fracción globales.
+          </p>
+          <div class="tar-billing__grid">
+            <label class="tar-field" for="tar-fallback-engine">
+              <span class="tar-field__label">Tipo de cobro global</span>
+              <select class="input tar-input" id="tar-fallback-engine">
+                <option value="hourly">Por hora</option>
+                <option value="continuous">Continua (referencias)</option>
+                <option value="rules">Reglas (HASTA / CADA)</option>
+              </select>
+              <span class="tar-field__hint">Por hora usa la tarifa global; Continua interpola referencias; Reglas usa tramos HASTA/CADA.</span>
+            </label>
+            <label class="tar-field" for="tar-fallback-rate">
+              <span class="tar-field__label">Tarifa global por hora ($) <span class="tar-billing__permin" id="tar-fallback-permin">= $0.00/min</span></span>
+              <input class="input tar-input" id="tar-fallback-rate" type="number" min="0" step="0.01" value="0" inputmode="decimal">
+              <span class="tar-field__hint">Se usa cuando la PC no tiene tarifa propia ni su grupo tiene una; la tarifa del grupo manda si existe.</span>
+            </label>
+            <label class="tar-field" for="tar-tolerance">
+              <span class="tar-field__label">Minutos gratis antes de empezar a cobrar</span>
+              <input class="input tar-input" id="tar-tolerance" type="number" min="0" max="60" step="1" value="0" inputmode="numeric">
+              <span class="tar-field__hint">0 = cobra desde el minuto 1 · 5 = los primeros 5 minutos no se cobran.</span>
+            </label>
+            <label class="tar-field" for="tar-block-select">
+              <span class="tar-field__label">Cobro por fracción</span>
+              <select class="input tar-input" id="tar-block-select">
+                <option value="0">Por minuto corrido (recomendado)</option>
+                <option value="15">En bloques de 15 min</option>
+                <option value="30">En bloques de 30 min</option>
+                <option value="60">En bloques de 60 min</option>
+                <option value="custom">Personalizado…</option>
+              </select>
+              <span class="tar-field__hint">Si elegís bloques de 30, cada 30 minutos se cobra la fracción completa; el bloque se cuenta después de la tolerancia.</span>
+            </label>
+            <label class="tar-field" for="tar-block-custom" id="tar-block-custom-field" hidden>
+              <span class="tar-field__label">Bloque personalizado (min)</span>
+              <input class="input tar-input" id="tar-block-custom" type="number" min="1" max="120" step="1" value="10" inputmode="numeric">
+            </label>
+            <label class="tar-field" for="tar-fallback-min">
+              <span class="tar-field__label">Carga mínima</span>
+              <input class="input tar-input" id="tar-fallback-min" type="number" min="0" step="0.01" value="0" inputmode="decimal">
+              <span class="tar-field__hint">Importe mínimo por sesión: si el cálculo da menos, se cobra esto.</span>
+            </label>
+            <label class="tar-field" for="tar-fallback-round-mode">
+              <span class="tar-field__label">Redondeo</span>
+              <select class="input tar-input" id="tar-fallback-round-mode">
+                <option value="none">Sin redondeo</option>
+                <option value="up">Hacia arriba</option>
+                <option value="down">Hacia abajo</option>
+                <option value="nearest">A la fracción más cercana</option>
+              </select>
+              <span class="tar-field__hint" aria-hidden="true">&nbsp;</span>
+            </label>
+            <label class="tar-field" for="tar-fallback-round-step">
+              <span class="tar-field__label">Incremento de redondeo</span>
+              <select class="input tar-input" id="tar-fallback-round-step">
+                <option value="0.01">0.01</option>
+                <option value="0.05">0.05</option>
+                <option value="0.10">0.10</option>
+                <option value="0.25">0.25</option>
+                <option value="0.50">0.50</option>
+                <option value="1.00">1.00</option>
+                <option value="custom">Personalizado…</option>
+              </select>
+              <span class="tar-field__hint" aria-hidden="true">&nbsp;</span>
+            </label>
+            <label class="tar-field" for="tar-fallback-round-custom" id="tar-fallback-round-custom-field" hidden>
+              <span class="tar-field__label">Incremento personalizado</span>
+              <input class="input tar-input" id="tar-fallback-round-custom" type="number" min="0.01" step="0.01" value="0.25" inputmode="decimal">
+              <span class="tar-field__hint" aria-hidden="true">&nbsp;</span>
+            </label>
+            <div class="tar-field tar-billing__savefield">
+              <span class="tar-field__label" aria-hidden="true">&nbsp;</span>
+              <button class="btn btn--primary tar-billing__save" id="tar-billing-save" type="button">Guardar cobro</button>
+              <span class="tar-field__hint" aria-hidden="true">&nbsp;</span>
+            </div>
+          </div>
+          <div class="tar-billing__refs" id="tar-fallback-refs" hidden>
+            <div class="tar-billing__refs-head">
+              <span class="tar-field__label">Referencias globales</span>
+              <span class="tar-field__hint">Los minutos deben ser ascendentes y sin repetir; el $/min se calcula solo.</span>
+            </div>
+            <div class="tar-tablewrap">
+              <table class="adm-table tar-table tar-billing__refs-table">
+                <thead>
+                  <tr>
+                    <th scope="col" class="tar-num">Minutos</th>
+                    <th scope="col" class="tar-num">Precio</th>
+                    <th scope="col" class="tar-num">$/min</th>
+                    <th scope="col" class="tar-actions-col">Quitar</th>
+                  </tr>
+                </thead>
+                <tbody id="tar-fallback-refs-body"></tbody>
+              </table>
+            </div>
+            <button class="btn btn--sm" id="tar-fallback-refs-add" type="button">+ Agregar referencia</button>
+          </div>
+          <div class="tar-billing__refs" id="tar-fallback-rules" hidden>
+            <div class="tar-billing__refs-head">
+              <span class="tar-field__label">Reglas globales HASTA / CADA</span>
+              <span class="tar-field__hint">HASTA cobra el importe del tramo; CADA cobra por bloque. Los minutos deben ser ascendentes.</span>
+            </div>
+            <div class="tar-tablewrap">
+              <table class="adm-table tar-table tar-billing__refs-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Tipo</th>
+                    <th scope="col" class="tar-num">Tiempo (min)</th>
+                    <th scope="col" class="tar-num">Importe</th>
+                    <th scope="col" class="tar-actions-col">Quitar</th>
+                  </tr>
+                </thead>
+                <tbody id="tar-fallback-rules-body"></tbody>
+              </table>
+            </div>
+            <button class="btn btn--sm" id="tar-fallback-rules-add" type="button">+ Agregar regla</button>
+            <label class="tar-field" for="tar-fallback-after-last">
+              <span class="tar-field__label">Después de la última regla</span>
+              <select class="input tar-input" id="tar-fallback-after-last">
+                <option value="repeat">Repetir esquema</option>
+                <option value="last_rate">Seguir con el último precio</option>
+                <option value="final_rule">Regla final</option>
+                <option value="stop">No cobrar más</option>
+              </select>
+            </label>
+            <div class="tar-toolbar">
+              <label class="tar-field" for="tar-fallback-test-minutes">
+                <span class="tar-field__label">Probar minutos</span>
+                <input class="input tar-input" id="tar-fallback-test-minutes" type="number" min="0" step="1" value="40" inputmode="numeric">
+              </label>
+              <button class="btn btn--primary btn--sm" id="tar-fallback-test" type="button">Probar</button>
+              <div class="tar-test-result" id="tar-fallback-test-result" aria-live="polite"></div>
+            </div>
+          </div>
+          <p class="tar-billing__error" id="tar-billing-error" role="alert"></p>
+          <div class="tar-billing__preview" aria-live="polite">
+            <p class="tar-billing__preview-title" id="tar-billing-preview-note">Vista previa</p>
+            <div class="tar-tablewrap">
+              <table class="adm-table tar-table tar-billing__table">
+                <thead>
+                  <tr>
+                    <th scope="col">Tiempo</th>
+                    <th scope="col" class="tar-num">Total a cobrar</th>
+                  </tr>
+                </thead>
+                <tbody id="tar-billing-preview-body"></tbody>
+              </table>
+            </div>
+            <p class="tar-billing__preview-foot" id="tar-billing-preview-foot"></p>
+          </div>
+        </section>
+
+        <header class="tar-panel__head">
+          <h2 class="tar-panel__title">Tarifas por grupo</h2>
+          <span class="tar-note" id="tar-rates-note"></span>
+        </header>
+        <div class="tar-toolbar">
+          <label class="tar-field tar-field--inline" for="tar-rate-filter">
+            <span class="tar-field__label">Grupo</span>
+            <select class="input tar-input tar-input--filter" id="tar-rate-filter"></select>
+          </label>
+          <button class="btn btn--primary btn--sm" type="button" data-action="new-rate">+ Nueva tarifa</button>
+          <button class="btn btn--sm" type="button" data-action="edit-selected-rate" data-toolbar="tarifas" disabled>Editar</button>
+          <button class="btn btn--sm" type="button" data-action="duplicate-selected-rate" data-toolbar="tarifas" disabled>Duplicar</button>
+          <button class="btn btn--sm" type="button" data-action="toggle-selected-rate" data-toolbar="tarifas" disabled>Desactivar</button>
+          <button class="btn btn--sm btn--danger" type="button" data-action="delete-selected-rate" data-toolbar="tarifas" disabled>Eliminar</button>
+          <button class="btn btn--ghost btn--sm" type="button" data-action="refresh-tab">↻ Actualizar</button>
+        </div>
+        <div class="tar-tablewrap">
+          <table class="adm-table tar-table" id="tar-rates-table">
+            <thead>
+              <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Grupo</th>
+                <th scope="col">Motor</th>
+                <th scope="col">Horario</th>
+                <th scope="col">Estado</th>
+                <th scope="col">PC especial</th>
+                <th scope="col" class="tar-num">Prioridad</th>
+                <th scope="col" class="tar-num">Carga mín.</th>
+                <th scope="col" class="tar-num">Tolerancia</th>
+                <th scope="col" class="tar-actions-col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tar-rates-body"></tbody>
+          </table>
+        </div>
+        <div class="tar-unavail" data-unavail="tarifas" hidden>
+          <p class="tar-unavail__title">No disponible</p>
+          <p class="tar-unavail__detail"></p>
+        </div>
+        <p class="adm-empty tar-empty" data-empty="tarifas" hidden>Sin tarifas para el filtro elegido.</p>
+      </section>
+
+      <!-- ── Paquetes de tiempo ───────────────────────────────────────────── -->
+      <section class="tar-panel" data-panel="paquetes" role="tabpanel" aria-label="Paquetes de tiempo" hidden>
+        <header class="tar-panel__head">
+          <h2 class="tar-panel__title">Paquetes de tiempo</h2>
+          <span class="tar-note" id="tar-packs-note"></span>
+        </header>
+        <div class="tar-toolbar">
+          <label class="tar-field tar-field--inline" for="tar-pack-filter">
+            <span class="tar-field__label">Grupo</span>
+            <select class="input tar-input tar-input--filter" id="tar-pack-filter"></select>
+          </label>
+          <button class="btn btn--primary btn--sm" type="button" data-action="new-pack">Nuevo paquete</button>
+          <button class="btn btn--sm" type="button" data-action="edit-selected-pack" data-toolbar="paquetes" disabled>Editar</button>
+          <button class="btn btn--sm btn--danger" type="button" data-action="delete-selected-pack" data-toolbar="paquetes" disabled>Eliminar</button>
+          <button class="btn btn--ghost btn--sm" type="button" data-action="refresh-tab">↻ Actualizar</button>
+        </div>
+        <div class="tar-tablewrap">
+          <table class="adm-table tar-table" id="tar-packs-table">
+            <thead>
+              <tr>
+                <th scope="col">Grupo</th>
+                <th scope="col">Nombre</th>
+                <th scope="col" class="tar-num">Horas</th>
+                <th scope="col" class="tar-num">Precio</th>
+                <th scope="col" class="tar-num">Bonus min</th>
+                <th scope="col" class="tar-num">Descuento</th>
+                <th scope="col">Activo</th>
+                <th scope="col" class="tar-actions-col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tar-packs-body"></tbody>
+          </table>
+        </div>
+        <div class="tar-unavail" data-unavail="paquetes" hidden>
+          <p class="tar-unavail__title">No disponible</p>
+          <p class="tar-unavail__detail"></p>
+        </div>
+        <p class="adm-empty tar-empty" data-empty="paquetes" hidden>Sin paquetes para el filtro elegido.</p>
+      </section>
+
+      <!-- ── Bonus ────────────────────────────────────────────────────────── -->
+      <section class="tar-panel" data-panel="bonus" role="tabpanel" aria-label="Bonus" hidden>
+        <header class="tar-panel__head">
+          <h2 class="tar-panel__title">Bonus por consumo</h2>
+          <span class="tar-note">Sobre el consumo mínimo se suma un bonus en minutos y/o porcentaje.</span>
+        </header>
+        <div class="tar-toolbar">
+          <button class="btn btn--primary btn--sm" type="button" data-action="new-bonus">Nuevo bonus</button>
+          <button class="btn btn--sm" type="button" data-action="edit-selected-bonus" data-toolbar="bonus" disabled>Editar</button>
+          <button class="btn btn--sm btn--danger" type="button" data-action="delete-selected-bonus" data-toolbar="bonus" disabled>Eliminar</button>
+          <button class="btn btn--ghost btn--sm" type="button" data-action="refresh-tab">↻ Actualizar</button>
+        </div>
+        <div class="tar-tablewrap">
+          <table class="adm-table tar-table" id="tar-bonuses-table">
+            <thead>
+              <tr>
+                <th scope="col">Grupo</th>
+                <th scope="col">Nombre</th>
+                <th scope="col" class="tar-num">Consumo mínimo</th>
+                <th scope="col" class="tar-num">Bonus</th>
+                <th scope="col">Activo</th>
+                <th scope="col" class="tar-actions-col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tar-bonuses-body"></tbody>
+          </table>
+        </div>
+        <div class="tar-unavail" data-unavail="bonus" hidden>
+          <p class="tar-unavail__title">No disponible</p>
+          <p class="tar-unavail__detail"></p>
+        </div>
+        <p class="adm-empty tar-empty" data-empty="bonus" hidden>Sin reglas de bonus cargadas.</p>
+      </section>
+
+      <!-- ── Niveles (tiers) ──────────────────────────────────────────────── -->
+      <section class="tar-panel" data-panel="niveles" role="tabpanel" aria-label="Niveles de cliente" hidden>
+        <header class="tar-panel__head">
+          <h2 class="tar-panel__title">Niveles de cliente</h2>
+          <span class="tar-note" id="tar-tiers-note"></span>
+        </header>
+        <div class="tar-toolbar">
+          <button class="btn btn--primary btn--sm" type="button" data-action="new-tier">Nuevo nivel</button>
+          <button class="btn btn--sm" type="button" data-action="edit-selected-tier" data-toolbar="niveles" disabled>Editar</button>
+          <button class="btn btn--sm btn--danger" type="button" data-action="delete-selected-tier" data-toolbar="niveles" disabled>Eliminar</button>
+          <button class="btn btn--ghost btn--sm" type="button" data-action="refresh-tab">↻ Actualizar</button>
+        </div>
+        <div class="tar-tablewrap">
+          <table class="adm-table tar-table" id="tar-tiers-table">
+            <thead>
+              <tr>
+                <th scope="col">Nivel</th>
+                <th scope="col" class="tar-num">Puntos mín.</th>
+                <th scope="col" class="tar-num">Descuento</th>
+                <th scope="col" class="tar-num">Multiplicador</th>
+                <th scope="col" class="tar-num">Pts/monto</th>
+                <th scope="col">Color</th>
+                <th scope="col">Icono</th>
+                <th scope="col">Canjea productos</th>
+                <th scope="col" class="tar-actions-col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tar-tiers-body"></tbody>
+          </table>
+        </div>
+        <div class="tar-unavail" data-unavail="niveles" hidden>
+          <p class="tar-unavail__title">No disponible</p>
+          <p class="tar-unavail__detail"></p>
+        </div>
+        <p class="adm-empty tar-empty" data-empty="niveles" hidden>Sin niveles configurados.</p>
+      </section>
+
+      <!-- ── Simulador de cobro ───────────────────────────────────────────── -->
+      <section class="tar-panel" data-panel="botones" role="tabpanel" aria-label="Botones de acceso rápido" hidden>
+        <header class="tar-panel__head">
+          <h2 class="tar-panel__title">Botones de acceso rápido</h2>
+          <span class="tar-note">Se usan al iniciar una sesión desde el panel de la PC.</span>
+        </header>
+
+        <div class="tar-quick-grid">
+          <div class="card tar-quick-card">
+            <header class="tar-quick-card__head">
+              <h3>Botones de tiempo (minutos)</h3>
+              <p class="tar-note">Cada botón inicia una sesión limitada por esos minutos.</p>
+            </header>
+            <div class="tar-quick-list" id="tar-quick-time-list"></div>
+            <button class="btn btn--sm" type="button" id="tar-quick-time-add">+ Agregar botón de tiempo</button>
+          </div>
+
+          <div class="card tar-quick-card">
+            <header class="tar-quick-card__head">
+              <h3>Botones de importe ($)</h3>
+              <p class="tar-note">Montos rápidos para iniciar con saldo o carga de tiempo.</p>
+            </header>
+            <div class="tar-quick-list" id="tar-quick-amount-list"></div>
+            <button class="btn btn--sm" type="button" id="tar-quick-amount-add">+ Agregar botón de importe</button>
+          </div>
+        </div>
+
+        <div class="tar-toolbar tar-quick-actions">
+          <button class="btn btn--sm" type="button" id="tar-quick-reset">Restablecer defaults</button>
+          <button class="btn btn--primary btn--sm" type="button" id="tar-quick-save">Guardar configuración</button>
+          <span class="tar-note" id="tar-quick-status" role="status"></span>
+        </div>
+      </section>
+
+      <section class="tar-panel" data-panel="simulador" role="tabpanel" aria-label="Simulador de cobro" hidden>
+        <header class="tar-panel__head">
+          <h2 class="tar-panel__title">Simulador de cobro</h2>
+          <span class="tar-note">Calcula con el mismo motor que las sesiones reales, sin iniciar sesión.</span>
+        </header>
+
+        <div class="tar-sim">
+          <form class="tar-sim-form" id="tar-sim-form" autocomplete="off">
+            <label class="tar-field" for="tar-sim-group">
+              <span class="tar-field__label">Grupo</span>
+              <select class="input tar-input" id="tar-sim-group"></select>
+            </label>
+            <label class="tar-field" for="tar-sim-tariff">
+              <span class="tar-field__label">Tarifa</span>
+              <select class="input tar-input" id="tar-sim-tariff"></select>
+            </label>
+            <label class="tar-field" for="tar-sim-minutes">
+              <span class="tar-field__label">Duración exacta (min)</span>
+              <input class="input tar-input" type="number" id="tar-sim-minutes" min="1" step="1" value="60" inputmode="numeric">
+            </label>
+            <label class="tar-field" for="tar-sim-date">
+              <span class="tar-field__label">Fecha</span>
+              <input class="input tar-input" type="date" id="tar-sim-date">
+            </label>
+            <label class="tar-field" for="tar-sim-hour">
+              <span class="tar-field__label">Hora de inicio</span>
+              <input class="input tar-input" type="number" id="tar-sim-hour" min="0" max="23" step="1" value="12" inputmode="numeric">
+            </label>
+            <label class="tar-field" for="tar-sim-tier" id="tar-sim-tier-field">
+              <span class="tar-field__label">Tipo de cliente</span>
+              <select class="input tar-input" id="tar-sim-tier"></select>
+            </label>
+            <button class="btn btn--primary tar-sim-btn" id="tar-sim-run" type="submit">Calcular</button>
+          </form>
+          <div class="tar-toolbar tar-sim-quick" id="tar-sim-quick">
+            <span class="tar-field__label">Duración rápida</span>
+          </div>
+
+          <div class="tar-sim-result" id="tar-sim-result" aria-live="polite">
+            <p class="tar-note">Elegí un grupo y presioná “Calcular”.</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+  <section class="tar-panel" data-panel="codigos" hidden aria-label="Códigos de acceso">
+    <div id="cod-root"></div>
+  </section>
+</section>

@@ -1,0 +1,223 @@
+<!-- lockscreen.html — pantalla de bloqueo. app.js la inyecta dentro de #screen-root. -->
+<section class="screen ls-screen" id="screen-lockscreen" aria-label="Pantalla de bloqueo del cyber café">
+
+  <!-- Fondo de partículas (canvas 2D, se pausa solo). -->
+  <canvas class="ls-bg" id="ls-bg" aria-hidden="true"></canvas>
+  <div class="ls-veil" aria-hidden="true"></div>
+
+  <header class="ls-top">
+    <div class="ls-station">
+      <span class="ls-station__mark" aria-hidden="true">RG</span>
+      <div class="ls-station__meta">
+        <span class="ls-station__label">Estación</span>
+        <strong class="ls-station__name" id="ls-station-name">PC</strong>
+      </div>
+    </div>
+
+    <div class="ls-top__right">
+      <button class="btn btn--ghost btn--sm ls-dev-exit" id="ls-dev-exit" type="button" hidden>Salir del modo kiosco</button>
+      <span class="badge ls-badge" id="ls-conn-badge" role="status" aria-live="polite">
+        <span class="dot" id="ls-conn-dot" aria-hidden="true"></span>
+        <span id="ls-conn-text">Conectando…</span>
+      </span>
+    </div>
+  </header>
+
+  <div class="ls-main">
+    <div class="ls-clock">
+      <p class="ls-clock__kicker" id="ls-idle-title">Cyber café</p>
+      <p class="ls-clock__time" id="ls-clock-time">--:--</p>
+      <p class="ls-clock__date" id="ls-clock-date">Cargando fecha…</p>
+      <p class="ls-idle-welcome hidden" id="ls-idle-welcome"></p>
+      <p class="ls-clock__hint" id="ls-clock-hint">Ingresá con tu cuenta para comenzar la sesión.</p>
+      <p class="ls-idle-prompt hidden" id="ls-idle-prompt">Haz clic o presiona una tecla para comenzar</p>
+      <p class="ls-idle-footer hidden" id="ls-idle-footer"></p>
+      <p class="ls-clock__admin-hint hidden" id="ls-admin-hint">Equipo desbloqueado para el operador. Usá la barra inferior para volver al bloqueo.</p>
+    </div>
+
+    <div class="card ls-card" id="ls-card">
+      <header class="ls-card__head">
+        <h1 class="ls-card__title" id="ls-card-title">Ingresá con tu cuenta</h1>
+        <p class="ls-card__sub" id="ls-card-sub">Usá tu usuario y contraseña. El sistema detecta si sos cliente o personal del cyber.</p>
+      </header>
+
+      <!-- Formulario único: el backend decide si es staff o cliente. -->
+      <form class="ls-form" id="ls-account-form" novalidate>
+        <div class="field">
+          <label for="ls-username">Usuario</label>
+          <input
+            class="input"
+            id="ls-username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="usuario">
+        </div>
+
+        <div class="field">
+          <label for="ls-password">Contraseña</label>
+          <div class="ls-pass-row">
+            <input
+              class="input"
+              id="ls-password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="contraseña"
+              aria-describedby="ls-account-error">
+            <button class="btn btn--ghost btn--sm ls-pass-toggle" id="ls-pass-toggle" type="button" aria-pressed="false" aria-controls="ls-password" aria-label="Mostrar la contraseña">Mostrar</button>
+          </div>
+        </div>
+
+        <p class="ls-error" id="ls-account-error" role="alert"></p>
+
+        <button class="btn btn--primary btn--lg btn--block ls-submit" id="ls-account-btn" type="submit" disabled>Ingresar</button>
+      </form>
+
+      <p class="ls-restricted hidden" id="ls-restricted" role="status">
+        Acceso restringido: el ingreso con usuario y contraseña está deshabilitado en este equipo. Pedí ayuda al operador.
+      </p>
+
+      <div class="ls-alt-actions" id="ls-alt-actions">
+        <button class="btn btn--ghost btn--sm hidden" id="ls-guest-link" type="button">Entrar como invitado</button>
+        <button class="btn btn--ghost btn--sm hidden" id="ls-pin-link" type="button">¿Tenés PIN? Ingresar con PIN</button>
+        <button class="btn btn--ghost btn--sm" id="ls-code-link" type="button">Canjear código</button>
+      </div>
+
+      <!-- Modo Invitado: sesión sin cuenta con el tiempo configurado. -->
+      <div class="ls-guest hidden" id="ls-panel-guest" role="region" aria-label="Acceso de invitado">
+        <p class="ls-guest__text">Acceso sin cuenta. Se inicia una sesión de <strong id="ls-guest-minutes">30</strong> minutos.</p>
+        <p class="ls-guest__note">El operador cobra el tiempo consumido al finalizar.</p>
+        <p class="ls-error" id="ls-guest-error" role="alert"></p>
+        <button class="btn btn--primary btn--lg btn--block ls-submit" id="ls-guest-btn" type="button" disabled>Entrar como invitado</button>
+        <button class="btn btn--ghost btn--sm ls-back hidden" id="ls-guest-back" type="button">Volver al inicio de sesión</button>
+      </div>
+
+      <!-- PIN legacy: sólo se muestra si Acceso del cliente lo permite. -->
+      <form class="ls-form hidden" id="ls-panel-pin" novalidate>
+        <div class="field">
+          <label for="ls-pin">PIN de cliente</label>
+          <input
+            class="input ls-pin"
+            id="ls-pin"
+            name="pin"
+            type="password"
+            inputmode="numeric"
+            enterkeyhint="go"
+            pattern="[0-9]*"
+            maxlength="8"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="••••"
+            aria-describedby="ls-login-hint ls-login-error">
+          <small id="ls-login-hint">Acceso con PIN de 4 a 8 dígitos.</small>
+        </div>
+
+        <p class="ls-error" id="ls-login-error" role="alert"></p>
+
+        <button class="btn btn--primary btn--lg btn--block ls-submit" id="ls-login-btn" type="submit" disabled>Ingresar con PIN</button>
+        <button class="btn btn--ghost btn--sm ls-back hidden" id="ls-pin-back" type="button">Volver al inicio de sesión</button>
+      </form>
+
+      <!-- Panel de conexión / registro de esta PC. -->
+      <div class="ls-setup hidden" id="ls-setup-panel" role="region" aria-label="Configurar esta PC">
+        <p class="ls-setup__text" id="ls-setup-text">Esta PC todavía no está registrada en el sistema.</p>
+        <span class="badge badge--warn ls-setup__retry hidden" id="ls-setup-retry" role="status">
+          <span class="dot dot--warn" aria-hidden="true"></span>
+          Reintentando…
+        </span>
+
+        <form class="ls-form" id="ls-setup-form" novalidate>
+          <div class="field">
+            <label for="ls-server-host">Servidor</label>
+            <div class="ls-server-row">
+              <span class="ls-server-prefix mono" aria-hidden="true">http://</span>
+              <input
+                class="input mono ls-server-input"
+                id="ls-server-host"
+                name="server"
+                type="text"
+                inputmode="url"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="192.168.0.93:8060"
+                aria-describedby="ls-server-hint ls-setup-error">
+            </div>
+            <small id="ls-server-hint">Dirección del servidor de facturación (IP o nombre y puerto).</small>
+          </div>
+
+          <div class="field">
+            <label for="ls-setup-name">Nombre de esta PC</label>
+            <input
+              class="input"
+              id="ls-setup-name"
+              name="station_name"
+              type="text"
+              maxlength="40"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="PC-04">
+          </div>
+
+          <p class="ls-setup__status hidden" id="ls-setup-status" role="status"></p>
+          <p class="ls-error" id="ls-setup-error" role="alert"></p>
+
+          <div class="ls-setup__actions">
+            <button class="btn btn--lg" id="ls-setup-test" type="button">Probar conexión</button>
+            <button class="btn btn--primary btn--lg" id="ls-setup-save" type="submit">Guardar y registrar</button>
+          </div>
+
+          <div class="ls-setup__chips hidden" id="ls-setup-chips">
+            <span class="ls-setup__chips-label">Servidores detectados</span>
+            <div class="ls-setup__chips-list" id="ls-setup-chips-list"></div>
+          </div>
+        </form>
+
+        <button class="btn btn--ghost btn--sm ls-back hidden" id="ls-setup-close" type="button">Volver al inicio de sesión</button>
+      </div>
+
+      <p class="ls-restricted hidden" id="ls-setup-warning" role="status">
+        Esta PC no está registrada en el servidor. Actualizá el cliente o avisá al operador.
+      </p>
+
+      <p class="ls-offline-note hidden" id="ls-offline-note" role="status">Sin conexión con el servidor. El inicio de sesión se habilita cuando vuelva la conexión.</p>
+
+      <div class="ls-card__foot">
+        <span>¿Problemas para entrar?</span>
+        <div class="ls-card__foot-actions">
+          <button class="btn btn--ghost btn--sm" id="ls-setup-open" type="button">Configurar conexión</button>
+          <button class="btn btn--ghost btn--sm ls-support" id="ls-support-btn" type="button" aria-haspopup="dialog">Soporte</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="ls-foot hidden" id="ls-foot" aria-label="Promociones y ranking de recargas">
+    <div class="ls-promos hidden" id="ls-promos">
+      <p class="ls-foot__title">Promociones activas</p>
+      <div class="ls-promos__list" id="ls-promos-list"></div>
+    </div>
+    <div class="ls-topups hidden" id="ls-topups">
+      <p class="ls-foot__title">Top recargas</p>
+      <ol class="ls-topups__list" id="ls-topups-list"></ol>
+    </div>
+  </footer>
+
+  <!-- Barra de sesión administrativa: el equipo queda desbloqueado mientras esté visible. -->
+  <div class="ls-adminbar hidden" id="ls-adminbar" role="region" aria-label="Sesión administrativa">
+    <span class="dot dot--warn ls-adminbar__dot" aria-hidden="true"></span>
+    <div class="ls-adminbar__meta">
+      <strong class="ls-adminbar__title">Sesión administrativa</strong>
+      <span class="ls-adminbar__user" id="ls-adminbar-user">—</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="ls-adminbar__actions">
+      <button class="btn" id="ls-admin-exit" type="button">Salir a Windows</button>
+      <button class="btn" id="ls-admin-reboot" type="button">Reiniciar</button>
+      <button class="btn" id="ls-admin-lock" type="button">Volver al bloqueo</button>
+    </div>
+  </div>
+
+</section>

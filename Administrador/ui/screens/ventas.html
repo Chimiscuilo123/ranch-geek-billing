@@ -1,0 +1,193 @@
+<!-- ============================================================================
+     ventas.html — pantalla Ventas / Punto de venta (UI-VENTAS)
+     app.js la inyecta dentro de #screen-root y ventas.js cablea todo por id.
+     Sin datos dinámicos en el marcado: todo texto se escribe con textContent
+     desde ventas.js (contrato §0.5). Prefijo de ids/clases: ven-
+     ========================================================================== -->
+
+<section class="ven-page" id="screen-ventas">
+
+  <!-- ── Cabecera: métricas del día + acciones de caja ───────────────────── -->
+  <header class="ven-head">
+    <div class="ven-head__title">
+      <h2>Ventas</h2>
+      <p class="ven-head__sub">Punto de venta de mostrador · cafetería y servicios</p>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="ven-head__badges" aria-live="polite">
+      <span class="badge" id="ven-badge-count">0 ventas hoy</span>
+      <span class="badge badge--ok" id="ven-badge-total">$0.00 total</span>
+    </div>
+
+    <div class="ven-head__acts">
+      <button class="btn" id="ven-income" type="button">+ Registrar ingreso</button>
+      <button class="btn" id="ven-expense" type="button">− Registrar gasto</button>
+      <button class="btn btn--danger" id="ven-close-cash" type="button">Cierre de caja</button>
+    </div>
+  </header>
+
+  <div class="ven-grid">
+
+    <!-- ═════════════════════════════ IZQUIERDA ═════════════════════════════ -->
+    <div class="ven-left">
+
+      <!-- (a) Selección de PC y cliente registrado -->
+      <div class="card ven-context">
+        <div class="ven-context__row">
+          <label class="field" for="ven-pc">
+            <span>PC / Estación</span>
+            <select class="input" id="ven-pc"></select>
+          </label>
+          <label class="field" for="ven-client">
+            <span>Cliente registrado</span>
+            <select class="input" id="ven-client"></select>
+          </label>
+        </div>
+        <p class="ven-context__hint muted" id="ven-context-hint">Mostrador general · sin PC asignada</p>
+      </div>
+
+      <!-- (b) Búsqueda rápida / código de barras + chips de tickets -->
+      <div class="card ven-scan">
+        <label class="ven-scan__wrap" for="ven-scan">
+          <span class="ven-scan__icon" aria-hidden="true">⌕</span>
+          <input
+            class="input ven-scan__input"
+            id="ven-scan"
+            type="text"
+            placeholder="Escaneá un código de barras o escribí el nombre y presioná Enter…"
+            autocomplete="off"
+            spellcheck="false">
+        </label>
+        <div class="ven-chips" id="ven-ticket-chips" role="tablist" aria-label="Tickets abiertos"></div>
+      </div>
+
+      <!-- (c) Lista de artículos del ticket actual -->
+      <div class="card ven-cart">
+        <header class="ven-cart__head">
+          <h3>Ticket <span class="mono" id="ven-current-folio">#—</span></h3>
+          <span class="ven-cart__meta muted" id="ven-current-meta">—</span>
+          <div class="spacer"></div>
+          <span class="badge" id="ven-current-count">0 artículos</span>
+        </header>
+
+        <div class="ven-table-wrap">
+          <table class="ven-table" aria-label="Artículos del ticket">
+            <thead>
+              <tr>
+                <th scope="col">Artículo</th>
+                <th scope="col" class="ven-col-qty">Cantidad</th>
+                <th scope="col" class="ven-col-money">P. unitario</th>
+                <th scope="col" class="ven-col-money">Subtotal</th>
+                <th scope="col" class="ven-col-act"><span class="ven-sr">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody id="ven-lines"></tbody>
+          </table>
+
+          <div class="ven-empty" id="ven-empty">
+            <span class="ven-empty__icon" aria-hidden="true">🧾</span>
+            <p class="ven-empty__title">Agregá artículos al ticket</p>
+            <p class="ven-empty__text">Escaneá un código, buscá arriba o tocá un producto del catálogo de la derecha.</p>
+          </div>
+        </div>
+
+        <!-- (d) Total a pagar -->
+        <div class="ven-total">
+          <span class="ven-total__label">Total a pagar</span>
+          <strong class="ven-total__value mono" id="ven-total">$0.00</strong>
+        </div>
+
+        <!-- (e) Barra de acciones del ticket -->
+        <div class="ven-actions">
+          <button class="btn btn--sm ven-wholesale-toggle" id="ven-wholesale" type="button" title="Aplicar precio de mayoreo a los artículos del ticket">Precio mayoreo</button>
+          <button class="btn btn--sm" id="ven-switch" type="button" title="Pasar al siguiente ticket o crear uno nuevo">Cambiar ticket</button>
+          <button class="btn btn--sm" id="ven-pending" type="button" title="Guardar el ticket como pendiente">Pendiente</button>
+          <button class="btn btn--sm" id="ven-delete" type="button" title="Eliminar el ticket actual">Eliminar</button>
+          <button class="btn btn--sm" id="ven-print-last" type="button" title="Reimprimir el último ticket">Imprimir último</button>
+          <button class="btn btn--sm" id="ven-day" type="button" title="Ver las ventas de hoy">Ventas del día</button>
+          <button class="btn btn--sm" id="ven-refund" type="button" title="Registrar una devolución">Devoluciones</button>
+          <div class="spacer"></div>
+          <button class="btn btn--primary ven-charge" id="ven-charge" type="button" disabled>
+            Cobrar
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ═════════════════════════════ DERECHA ═══════════════════════════════ -->
+    <section class="card ven-right" aria-label="Selección rápida de productos">
+      <header class="ven-right__head">
+        <h3>Selección rápida</h3>
+        <div class="spacer"></div>
+        <span class="badge" id="ven-product-count">—</span>
+      </header>
+
+      <div class="ven-right__body">
+        <input
+          class="input ven-product-search"
+          id="ven-product-search"
+          type="search"
+          placeholder="Buscar producto…"
+          autocomplete="off"
+          spellcheck="false">
+
+        <div class="ven-cats" id="ven-cats" role="group" aria-label="Categorías"></div>
+
+        <div class="ven-products-scroll scroll" id="ven-products-scroll">
+          <div class="ven-products" id="ven-products"></div>
+          <div class="ven-products-empty" id="ven-products-empty" hidden>
+            <span class="ven-empty__icon" aria-hidden="true">📦</span>
+            <p>Sin productos configurados.</p>
+            <p class="muted">Cargalos desde Configuración → Ventas (<span class="mono">sales_products_json</span>).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ── Tira discreta de promociones / premios activos ─────────────────── -->
+  <footer class="card ven-promos" id="ven-promos" hidden>
+    <span class="ven-promos__title">🏷 Promociones y premios activos</span>
+    <div class="ven-promos__items" id="ven-promos-items"></div>
+  </footer>
+
+  <!-- ── Plantilla de impresión (oculta en pantalla; @media print la muestra).
+         ventas.js la mueve a <body> al imprimir para que las reglas
+         `body > *:not(#ven-ticket-print)` no oculten el ticket. ──────────── -->
+  <div id="ven-ticket-print" aria-hidden="true">
+    <div class="ven-print">
+      <div class="ven-print__business" id="ven-print-business"></div>
+      <div class="ven-print__line" id="ven-print-address"></div>
+      <div class="ven-print__line" id="ven-print-phone"></div>
+      <div class="ven-print__rule" aria-hidden="true"></div>
+      <div class="ven-print__meta">
+        <span>Folio: <b id="ven-print-folio"></b></span>
+        <span id="ven-print-date"></span>
+        <span>Cajero: <b id="ven-print-cashier"></b></span>
+        <span>Cliente: <b id="ven-print-client"></b></span>
+        <span>PC: <b id="ven-print-pc"></b></span>
+      </div>
+      <div class="ven-print__rule" aria-hidden="true"></div>
+      <div class="ven-print__items" id="ven-print-items"></div>
+      <div class="ven-print__rule" aria-hidden="true"></div>
+      <div class="ven-print__row">
+        <span>Artículos</span>
+        <b id="ven-print-count">0</b>
+      </div>
+      <div class="ven-print__row ven-print__row--total">
+        <span>TOTAL</span>
+        <b id="ven-print-total">$0.00</b>
+      </div>
+      <div class="ven-print__row">
+        <span>Pago</span>
+        <b id="ven-print-method">—</b>
+      </div>
+      <div class="ven-print__footer" id="ven-print-footer"></div>
+    </div>
+  </div>
+
+</section>

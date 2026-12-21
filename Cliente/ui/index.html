@@ -1,0 +1,40 @@
+﻿<!DOCTYPE html>
+<html lang="es" data-mode="kiosk">
+<head>
+  <meta charset="utf-8">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ws: wss:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self'">
+    <script src="lang/es.js"></script>
+  <script src="lang/en.js"></script>
+  <script src="lang/ru.js"></script>
+  <script src="js/i18n-lite.js"></script>
+  <title>Ranch-Geek Billing</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/loading.css">
+</head>
+<body>
+  <!-- Pantalla de arranque: se apaga cuando app.js montó la primera pantalla -->
+  <div id="boot" role="status" aria-live="polite">
+    <div class="boot__logo-wrap">
+      <img id="boot-logo" class="boot__logo" alt="" hidden>
+      <div class="boot__mark" id="boot-mark" aria-hidden="true"></div>
+    </div>
+    <div class="boot__msg" id="boot-msg">Iniciando…</div>
+  </div>
+
+  <!-- Aquí se inyecta cada pantalla (screens/<id>.html) -->
+  <div id="screen-root"></div>
+
+  <!-- Contenedor de toasts y de diálogos modales -->
+  <div id="toast-host" aria-live="polite" aria-atomic="false"></div>
+  <div id="overlay-host"></div>
+
+  <noscript>Este equipo requiere JavaScript habilitado.</noscript>
+  <script src="js/chat_launcher.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

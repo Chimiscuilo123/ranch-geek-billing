@@ -1,0 +1,141 @@
+<!-- ============================================================================
+     portal.html — Diseñador del portal web para clientes (pestaña de Configuración).
+     Prefijo de ids/clases: pt-
+     ========================================================================== -->
+
+<section class="pt-page" id="screen-portal">
+  <header class="pt-head">
+    <div class="pt-head__text">
+      <h2>Portal para clientes</h2>
+      <p class="muted">Diseñá el portal del celular: colores, secciones visibles y textos.</p>
+    </div>
+    <div class="pt-head__acts">
+      <button class="btn" id="pt-preview" type="button" title="Abrir el portal en una pestaña nueva">Vista previa</button>
+      <button class="btn btn--primary" id="pt-save" type="button">Guardar cambios</button>
+    </div>
+  </header>
+
+  <div class="pt-grid">
+    <section class="pt-card pt-card--wide">
+      <header class="pt-card__head">
+        <h3>Apariencia</h3>
+        <p>Colores del portal en el celular.</p>
+      </header>
+      <div class="pt-card__body">
+        <label class="field pt-field">
+          <span>Tema</span>
+          <select class="input" id="pt-preset">
+            <option value="midnight">Medianoche (azul)</option>
+            <option value="neon">Neón (violeta)</option>
+            <option value="cyber">Cyber (cian)</option>
+            <option value="sunset">Atardecer (naranja)</option>
+            <option value="custom">Personalizado</option>
+          </select>
+        </label>
+
+        <div class="pt-colors">
+          <label class="field pt-field"><span>Fondo</span><input class="input pt-color" id="pt-bg" type="color"></label>
+          <label class="field pt-field"><span>Tarjetas</span><input class="input pt-color" id="pt-card" type="color"></label>
+          <label class="field pt-field"><span>Acento</span><input class="input pt-color" id="pt-accent" type="color"></label>
+          <label class="field pt-field"><span>Texto</span><input class="input pt-color" id="pt-fg" type="color"></label>
+          <label class="field pt-field"><span>Texto suave</span><input class="input pt-color" id="pt-muted" type="color"></label>
+        </div>
+
+        <div class="pt-swatch" id="pt-swatch">
+          <span class="pt-swatch__dot"></span>
+          <strong>Vista del tema</strong>
+          <span class="pt-swatch__pill">Saldo $120.00</span>
+          <span class="pt-swatch__pill pt-swatch__pill--accent">Apartar</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="pt-card pt-card--wide">
+      <header class="pt-card__head">
+        <h3>Qué se muestra</h3>
+        <p>Destildá lo que no querés que aparezca en el celular.</p>
+      </header>
+      <div class="pt-card__body">
+        <div class="pt-toggles" id="pt-sections"></div>
+      </div>
+    </section>
+
+    <section class="pt-card pt-card--wide">
+      <header class="pt-card__head">
+        <h3>Noticias del local</h3>
+        <p>Avisos que ven los clientes en el portal (promos, torneos, horarios).</p>
+      </header>
+      <div class="pt-card__body">
+        <div class="pt-news" id="pt-news-list"></div>
+
+        <div class="pt-news__form">
+          <label class="field pt-field">
+            <span>Título</span>
+            <input class="input" id="pt-news-title" type="text" maxlength="80" placeholder="Torneo de viernes">
+          </label>
+          <label class="field pt-field">
+            <span>Texto</span>
+            <input class="input" id="pt-news-body" type="text" maxlength="240" placeholder="Inscripción en recepción, cupo 16">
+          </label>
+          <label class="pt-toggle pt-toggle--inline">
+            <input type="checkbox" id="pt-news-pinned"> <span>Fijar arriba</span>
+          </label>
+          <button class="btn btn--primary" id="pt-news-add" type="button">Agregar aviso</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="pt-card">
+      <header class="pt-card__head">
+        <h3>Textos</h3>
+        <p>Título y bienvenida del portal.</p>
+      </header>
+      <div class="pt-card__body">
+        <label class="field pt-field">
+          <span>Título del portal</span>
+          <input class="input" id="pt-title" type="text" maxlength="60" placeholder="Mi cuenta">
+        </label>
+        <label class="field pt-field">
+          <span>Subtítulo / bienvenida</span>
+          <input class="input" id="pt-subtitle" type="text" maxlength="90" placeholder="Tu saldo, tus puntos y tus PCs favoritas">
+        </label>
+      </div>
+    </section>
+
+    <section class="pt-card">
+      <header class="pt-card__head">
+        <h3>Publicación</h3>
+        <p>Estado y enlace del portal.</p>
+      </header>
+      <div class="pt-card__body">
+        <label class="field pt-field">
+          <span>Estado</span>
+          <select class="input" id="pt-enabled">
+            <option value="1">Habilitado</option>
+            <option value="0">Deshabilitado</option>
+          </select>
+        </label>
+
+        <label class="field pt-field">
+          <span>URL personalizada (opcional)</span>
+          <input class="input" id="pt-base" type="url" placeholder="https://portal.milocal.com/portal/">
+        </label>
+
+        <div class="pt-url">
+          <input class="input" id="pt-link" type="text" readonly>
+          <div class="pt-url__actions">
+            <button class="btn btn--sm" id="pt-base-reset" type="button" title="Volver a la dirección de la red local">Usar red local</button>
+            <button class="btn btn--sm" id="pt-test" type="button">Probar enlace</button>
+            <button class="btn btn--sm" id="pt-copy" type="button">Copiar</button>
+            <button class="btn btn--sm" id="pt-open" type="button">Abrir</button>
+          </div>
+        </div>
+        <p class="pt-note">Red local: funciona directo. Fuera del local: VPN o proxy HTTPS (docs/PORTAL_WEB.md).</p>
+      </div>
+    </section>
+  </div>
+
+  <footer class="pt-foot">
+    <span id="pt-status" class="pt-status"></span>
+  </footer>
+</section>

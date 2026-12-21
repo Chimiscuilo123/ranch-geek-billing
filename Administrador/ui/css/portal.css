@@ -1,0 +1,266 @@
+/* portal.css — diseñador del portal de clientes (pestaña de Configuración).
+   Prefijo: pt- . No reutiliza .card para no heredar estilos de otras pantallas. */
+
+.pt-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 4px 0 24px;
+  max-width: 1280px;
+}
+
+/* ── Cabecera ───────────────────────────────────────────────────────────── */
+
+.pt-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pt-head__text h2 {
+  margin: 0 0 4px;
+  font-size: 1.45rem;
+  letter-spacing: -0.01em;
+}
+
+.pt-head__text p {
+  margin: 0;
+  color: var(--fg-dim);
+  font-size: 0.88rem;
+}
+
+.pt-head__acts {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ── Grilla de tarjetas ─────────────────────────────────────────────────── */
+
+.pt-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.pt-card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.pt-card--wide { grid-column: 1 / -1; }
+
+.pt-card__head h3 {
+  margin: 0 0 3px;
+  font-size: 1.02rem;
+}
+
+.pt-card__head p {
+  margin: 0;
+  color: var(--fg-dim);
+  font-size: 0.82rem;
+}
+
+.pt-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* ── Campos ─────────────────────────────────────────────────────────────── */
+
+.pt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pt-field > span {
+  font-size: 0.8rem;
+  color: var(--fg-dim);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.pt-colors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 12px;
+}
+
+.pt-color {
+  height: 44px;
+  padding: 3px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* ── Vista del tema ─────────────────────────────────────────────────────── */
+
+.pt-swatch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.pt-swatch strong { font-size: 0.9rem; }
+
+.pt-swatch__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--pt-accent, var(--accent));
+  box-shadow: 0 0 14px var(--pt-accent, var(--accent));
+}
+
+.pt-swatch__pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  font-size: 0.78rem;
+}
+
+.pt-swatch__pill--accent {
+  background: var(--pt-accent, var(--accent));
+  color: #0a1020;
+  font-weight: 700;
+  border-color: transparent;
+}
+
+/* ── Toggles ────────────────────────────────────────────────────────────── */
+
+.pt-toggles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.pt-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.pt-toggle:hover { border-color: var(--border-strong); }
+
+.pt-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* ── Publicación ────────────────────────────────────────────────────────── */
+
+.pt-url {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.pt-url .input {
+  width: 100%;
+  min-width: 0;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+}
+
+.pt-url__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pt-url__actions .btn { min-height: 38px; }
+
+.pt-note {
+  margin: 0;
+  color: var(--fg-dim);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+/* ── Pie ────────────────────────────────────────────────────────────────── */
+
+.pt-foot {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 20px;
+}
+
+.pt-status {
+  color: var(--fg-dim);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 980px) {
+  .pt-grid { grid-template-columns: minmax(0, 1fr); }
+  .pt-card--wide { grid-column: auto; }
+}
+
+/* ── Noticias ───────────────────────────────────────────────────────────── */
+
+.pt-news {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pt-news__item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+}
+
+.pt-news__item strong { display: block; font-size: 0.92rem; }
+.pt-news__item span { display: block; color: var(--fg-dim); font-size: 0.82rem; }
+
+.pt-news__form {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr auto auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.pt-toggle--inline {
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .pt-news__form { grid-template-columns: 1fr; }
+}
+
+.pt-card__body > .cfg-actions,
+.pt-card .cfg-actions {
+  gap: 12px;
+}

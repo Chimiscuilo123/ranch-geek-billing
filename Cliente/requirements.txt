@@ -1,0 +1,26 @@
+# Cliente WebView2 — dependencias del HOST nativo.
+#
+# Lo que NO está acá y es intencional:
+#   PySide6          (~632 MB)  -> la UI es HTML/CSS/JS en WebView2
+#   PySide6-Addons   (~435 MB)  -> idem
+#   opencv-python    (~109 MB)  -> la captura usa mss + Pillow
+#   numpy            (~30 MB)   -> idem
+#   pydantic-settings           -> la config del cliente no necesita el .env del servidor
+#   qasync / aiofiles           -> no se usan
+#
+# Total aproximado del entorno: ~60 MB (contra ~830 MB del cliente Qt).
+
+fastapi>=0.109
+uvicorn[standard]>=0.27
+httpx>=0.26
+websockets>=12.0
+pywebview>=5.0          # monta el control WebView2 (EdgeChromium) en Windows
+psutil>=5.9
+mss>=4.0                # captura de pantalla (monitoreo remoto)
+pynput>=1.7.6           # inyección de mouse/teclado (control remoto)
+pillow>=10.0            # codificación JPEG de la captura
+
+# ── Impresión (gestor de impresión del cliente) ────────────────────────────
+pymupdf>=1.24           # análisis de cobertura y render de páginas para imprimir
+pypdf>=4.0              # fallback de análisis si faltara PyMuPDF
+pythonnet>=3.0          # impresión real vía System.Drawing (GDI+) en Windows

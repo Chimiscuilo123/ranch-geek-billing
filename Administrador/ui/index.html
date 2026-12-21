@@ -1,0 +1,77 @@
+﻿<!DOCTYPE html>
+<html lang="es" data-mode="prod">
+<head>
+  <meta charset="utf-8">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ws: wss:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self'">
+    <script src="lang/es.js"></script>
+  <script src="lang/en.js"></script>
+  <script src="lang/ru.js"></script>
+  <script src="js/i18n-lite.js"></script>
+  <title>Ranch-Geek Billing · Administración</title>
+  <script src="/js/diag.js" defer></script>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div id="boot" role="status" aria-live="polite">
+    <div class="boot__mark" aria-hidden="true"></div>
+    <div class="boot__msg" id="boot-msg">Iniciando administración…</div>
+  </div>
+
+  <div class="adm-shell" id="adm-shell" hidden>
+    <aside class="adm-sidebar" id="adm-sidebar" aria-label="Navegación principal">
+      <div class="adm-brand">
+        <span class="adm-brand__mark" aria-hidden="true">RG</span>
+        <span class="adm-brand__text">
+          <strong>Ranch-Geek</strong>
+          <small>Administración</small>
+        </span>
+      </div>
+      <nav class="adm-nav" id="adm-nav"></nav>
+      <div class="adm-sidebar__foot">
+        <div class="adm-user" id="adm-user">
+          <span class="adm-user__avatar" id="adm-user-avatar" aria-hidden="true">?</span>
+          <span class="adm-user__info">
+            <strong id="adm-user-name">—</strong>
+            <small id="adm-user-role">—</small>
+          </span>
+        </div>
+        <button class="btn btn--ghost btn--sm btn--block" id="adm-reload" type="button" title="Recargar el panel (F5)">Recargar panel</button>
+        <button class="btn btn--ghost btn--sm btn--block" id="adm-profile" type="button" title="Mi perfil">Mi perfil</button>
+        <button class="btn btn--ghost btn--sm btn--block" id="adm-logout" type="button" title="Cerrar sesión">Cerrar sesión</button>
+        <small class="adm-cash" id="adm-cash-register"></small>
+        <small class="adm-version" id="adm-version"></small>
+      </div>
+    </aside>
+
+    <main class="adm-main">
+      <header class="adm-topbar">
+        <button class="adm-nav-toggle" id="adm-nav-toggle" type="button"
+                aria-label="Abrir menú" aria-expanded="false" aria-controls="adm-sidebar">☰</button>
+        <h1 class="adm-topbar__title" id="adm-title">Estaciones</h1>
+        <div class="adm-topbar__right">
+          <span class="badge" id="adm-mode-badge" hidden></span>
+          <span class="badge" id="adm-conn"><span class="dot" id="adm-conn-dot"></span><span id="adm-conn-text">Conectando…</span></span>
+          <span class="adm-clock mono" id="adm-clock">--:--</span>
+        </div>
+      </header>
+      <div class="adm-content scroll" id="adm-content">
+        <div id="screen-root"></div>
+      </div>
+    </main>
+  </div>
+
+  <div class="adm-nav-overlay" id="adm-nav-overlay" hidden></div>
+
+  <div id="toast-host" aria-live="polite" aria-atomic="false"></div>
+  <div id="overlay-host"></div>
+
+  <noscript>Se requiere JavaScript.</noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

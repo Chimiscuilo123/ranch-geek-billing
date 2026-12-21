@@ -1,0 +1,162 @@
+/* ============================================================================
+   tokens.css — variables de diseño del cliente (tema oscuro carbón)
+   CONTRATO: ningún otro CSS escribe colores literales. Solo estas variables.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* superficies */
+  --bg:          #0b0d12;
+  --bg-elev:     #12151d;
+  --bg-card:     #171b25;
+  --bg-input:    #1e2331;
+  --bg-hover:    #232936;
+
+  /* texto */
+  --fg:          #eef2f9;
+  --fg-dim:      #b6c0d2;
+  --fg-muted:    #7d879b;
+
+  /* acento */
+  --accent:        #22c55e;
+  --accent-fg:     #04140a;
+  --accent-weak:   rgba(34, 197, 94, 0.14);
+  --accent-weak-2: rgba(34, 197, 94, 0.28);
+
+  /* estados */
+  --ok:   #22c55e;
+  --warn: #f59e0b;
+  --err:  #ef4444;
+  --info: #38bdf8;
+
+  /* bordes */
+  --border:        rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  /* radios */
+  --radius-sm:   8px;
+  --radius-md:  12px;
+  --radius-lg:  18px;
+  --radius-xl:  26px;
+  --radius-pill: 999px;
+
+  /* espaciado */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* tipografía */
+  --font: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+  --fs-xs:  12px;
+  --fs-sm:  14px;
+  --fs-md:  16px;
+  --fs-lg:  20px;
+  --fs-xl:  28px;
+  --fs-2xl: 40px;
+  --fs-3xl: 64px;
+
+  /* sombras */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --glow:     0 0 0 1px var(--accent-weak-2), 0 8px 28px rgba(34, 197, 94, 0.16);
+
+  /* movimiento */
+  --dur-fast: 120ms;
+  --dur-base: 220ms;
+  --dur-slow: 420ms;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* respeto por accesibilidad: si el usuario pide menos movimiento, se apaga TODO */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 1ms;
+    --dur-base: 1ms;
+    --dur-slow: 1ms;
+  }
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* ── temas del administrador (Configuración → Apariencia) ───────────────── */
+:root[data-admin-theme="light"] {
+  color-scheme: light;
+  --bg: #eef2f8;
+  --bg-elev: #ffffff;
+  --bg-card: #ffffff;
+  --bg-input: #f4f6fa;
+  --bg-hover: #e9edf5;
+  --fg: #111827;
+  --fg-dim: #374151;
+  --fg-muted: #6b7280;
+  --accent: #0f766e;
+  --accent-fg: #ffffff;
+  --accent-weak: rgba(15, 118, 110, 0.12);
+  --accent-weak-2: rgba(15, 118, 110, 0.25);
+  --border: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(15, 23, 42, 0.24);
+}
+
+:root[data-admin-theme="midnight"] {
+  color-scheme: dark;
+  --bg: #050814;
+  --bg-elev: #0b1020;
+  --bg-card: #121a2f;
+  --bg-input: #1a2440;
+  --bg-hover: #223054;
+  --fg: #eef4ff;
+  --fg-dim: #c3d1e8;
+  --fg-muted: #8393b0;
+  --accent: #6c8cff;
+  --accent-fg: #051024;
+  --accent-weak: rgba(108, 140, 255, 0.15);
+  --accent-weak-2: rgba(108, 140, 255, 0.3);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.18);
+}
+
+:root[data-admin-theme="royal"] {
+  color-scheme: dark;
+  --bg: #09071a;
+  --bg-elev: #120d2b;
+  --bg-card: #1a1238;
+  --bg-input: #231847;
+  --bg-hover: #2d2058;
+  --fg: #f5f0ff;
+  --fg-dim: #d8ccf5;
+  --fg-muted: #9f92c9;
+  --accent: #a78bfa;
+  --accent-fg: #140a2c;
+  --accent-weak: rgba(167, 139, 250, 0.15);
+  --accent-weak-2: rgba(167, 139, 250, 0.3);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.18);
+}
+
+:root[data-admin-theme="cyberpunk"] {
+  color-scheme: dark;
+  --bg: #0a0014;
+  --bg-elev: #14041f;
+  --bg-card: #1b0829;
+  --bg-input: #251036;
+  --bg-hover: #321848;
+  --fg: #fff1f6;
+  --fg-dim: #ffc7d8;
+  --fg-muted: #c98ba3;
+  --accent: #ff4655;
+  --accent-fg: #ffffff;
+  --accent-weak: rgba(255, 70, 85, 0.15);
+  --accent-weak-2: rgba(255, 70, 85, 0.32);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.2);
+}

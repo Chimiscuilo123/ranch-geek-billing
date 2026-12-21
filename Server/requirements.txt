@@ -1,0 +1,40 @@
+﻿# Servidor de facturación — dependencias (Windows)
+#
+# Solo lo que usa el backend FastAPI. La UI del cliente y del administrador
+# NO se instalan acá: cada una tiene su propio entorno.
+
+fastapi>=0.109,<0.170   # probado con 0.162 (y 0.135)
+uvicorn[standard]>=0.27
+websockets>=12.0
+
+# Base de datos (SQLite por defecto; ver backend/models/database.py)
+SQLAlchemy[asyncio]>=2.0.25
+aiosqlite>=0.20
+greenlet>=3.0          # requerido por SQLAlchemy async (el extra [asyncio] lo trae)
+
+# Migraciones
+alembic>=1.13.0
+
+# Configuración y validación
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+
+# Autenticación / contraseñas
+python-jose[cryptography]>=3.3.0
+bcrypt>=4.0.0
+passlib[bcrypt]>=1.7.4
+
+# Archivos y formularios
+python-multipart>=0.0.6
+aiofiles>=23.2.1
+httpx>=0.26.0
+
+# PostgreSQL (opcional): descomentar si se cambia USE_POSTGRES=True en
+# backend/models/database.py
+# psycopg2-binary>=2.9.9
+# asyncpg>=0.29.0
+
+# Conversión BMP/TIFF/HEIC de imágenes de artículos (route config)
+pillow
+qrcode==8.2
+colorama==0.4.6

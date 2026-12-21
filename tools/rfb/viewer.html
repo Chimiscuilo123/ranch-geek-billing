@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>RanchGeek RFB test</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #05070d; color: #cfe3ff; font-family: system-ui, sans-serif; }
+    #wrap { display: flex; flex-direction: column; height: 100%; }
+    #bar { padding: 6px 10px; font-size: 12px; display: flex; gap: 14px; background: #0b1020; }
+    #stage { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    canvas { background: #000; outline: none; max-width: 100%; max-height: 100%; }
+  </style>
+</head>
+<body>
+  <div id="wrap">
+    <div id="bar">
+      <span id="status">conectando…</span><span id="stats"></span>
+      <button id="btn-paste" type="button">Pegar en remoto</button>
+      <button id="btn-copy" type="button">Copiar del remoto</button>
+      <span id="clip">portapapeles: —</span>
+    </div>
+    <div id="stage"><canvas id="view" tabindex="0"></canvas></div>
+  </div>
+  <script src="viewer.js?v=4"></script>
+</body>
+</html>

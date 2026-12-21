@@ -1,0 +1,113 @@
+<!-- notificaciones.html — pantalla Notificaciones (Chat + Pedidos de cafetería)
+     El HTML es estático; los mensajes/pedidos se pintan siempre con createElement/textContent
+     desde notificaciones.js (los JSON vienen del servidor y son datos no confiables). -->
+<div class="adm-page not-page">
+
+  <header class="adm-page__head not-head">
+    <div class="not-head__text">
+      <h2 class="not-title">Notificaciones</h2>
+      <p class="not-subtitle muted">Chat con las PCs y pedidos de cafetería. Se actualiza en vivo y tiene un refresco de respaldo cada 15 segundos.</p>
+    </div>
+    <div class="not-head__side">
+      <span id="not-live" class="badge" title="Estado del canal en tiempo real">En vivo</span>
+      <button id="not-refresh" class="btn btn--sm btn--ghost" type="button">Actualizar</button>
+    </div>
+  </header>
+
+  <div id="not-error" class="card not-error hidden" role="alert">
+    <span id="not-error-text" class="not-error__text"></span>
+    <button id="not-error-retry" class="btn btn--sm" type="button">Reintentar</button>
+  </div>
+
+  <div class="adm-tabs not-tabs" role="tablist" aria-label="Secciones de notificaciones">
+    <button id="not-tab-chat" class="adm-tabs__tab not-tab is-active" type="button" role="tab"
+            aria-selected="true" aria-controls="not-panel-chat" data-tab="chat">
+      Chat
+      <span id="not-chat-count" class="not-count hidden">0</span>
+    </button>
+    <button id="not-tab-orders" class="adm-tabs__tab not-tab" type="button" role="tab"
+            aria-selected="false" aria-controls="not-panel-orders" data-tab="orders">
+      Pedidos de cafetería
+    </button>
+    <span class="spacer"></span>
+    <span id="not-loading" class="not-loading muted hidden">Actualizando…</span>
+  </div>
+
+  <div class="not-body">
+
+
+    <!-- ───────────────────────────── CHAT ───────────────────────────── -->
+    <section id="not-panel-chat" class="not-panel is-active" role="tabpanel"
+             aria-labelledby="not-tab-chat" data-panel="chat">
+
+  <div class="soporte-layout">
+    <aside class="card soporte-threads" aria-label="Conversaciones">
+      <div class="soporte-threads-head">
+        <span>Conversaciones</span>
+        <span class="badge badge--warn hidden" id="soporte-unread-total">0</span>
+      </div>
+      <div class="soporte-thread-list" id="soporte-threads"></div>
+    </aside>
+
+    <section class="card soporte-chat" aria-label="Mensajes">
+      <div class="soporte-chat-head">
+        <strong id="soporte-station-name">Elegí una conversación</strong>
+        <span class="muted" id="soporte-station-meta"></span>
+        <button class="btn btn--sm btn--ghost soporte-delete-thread" id="soporte-delete-thread"
+                type="button" title="Eliminar toda la conversación" hidden>Eliminar conversación</button>
+      </div>
+      <div class="soporte-messages" id="soporte-messages" role="log" aria-live="polite"></div>
+      <div class="soporte-emojis" id="soporte-emojis"></div>
+      <form class="soporte-compose" id="soporte-form">
+        <input class="input" type="text" id="soporte-input" placeholder="Responder al cliente…" maxlength="600" autocomplete="off" disabled>
+        <button class="btn btn--primary" type="submit" id="soporte-send" disabled>Enviar</button>
+      </form>
+    </section>
+  </div>
+
+
+    </section>
+    <!-- ────────────────────── PEDIDOS DE CAFETERÍA ────────────────────── -->
+    <section id="not-panel-orders" class="not-panel not-orders" role="tabpanel"
+             aria-labelledby="not-tab-orders" data-panel="orders" hidden>
+
+      <div class="adm-toolbar not-orders__toolbar">
+        <div class="not-filters" role="group" aria-label="Filtrar pedidos por estado">
+          <button class="adm-chip not-chip is-active" type="button" data-filter="all">Todos</button>
+          <button class="adm-chip not-chip" type="button" data-filter="pending">Pendientes</button>
+          <button class="adm-chip not-chip" type="button" data-filter="preparing">En preparación</button>
+          <button class="adm-chip not-chip" type="button" data-filter="ready">Listos</button>
+          <button class="adm-chip not-chip" type="button" data-filter="delivered">Entregados</button>
+          <button class="adm-chip not-chip" type="button" data-filter="cancelled">Cancelados</button>
+        </div>
+        <span class="spacer"></span>
+        <span id="not-orders-summary" class="not-summary muted"></span>
+      </div>
+
+      <div class="card not-orders__card">
+        <div id="not-orders-table-wrap" class="not-table-wrap hidden">
+          <table class="adm-table not-orders-table">
+            <thead>
+              <tr>
+                <th scope="col">Pedido</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">PC</th>
+                <th scope="col">Artículos</th>
+                <th scope="col">Total</th>
+                <th scope="col">Hora</th>
+                <th scope="col">Estado</th>
+                <th scope="col" class="not-actions-col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="not-orders-tbody"></tbody>
+          </table>
+        </div>
+        <div id="not-orders-empty" class="not-empty hidden">
+          <p class="not-empty__title">No hay pedidos</p>
+          <p class="not-empty__text muted">No se encontraron pedidos de cafetería para el filtro seleccionado.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>

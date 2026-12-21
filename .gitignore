@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.venv/
+venv/
+env/
+pip-*/
+*.egg-info/
+
+# Secrets / local data
+.env
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.bak
+server_secret.key
+*.pem
+*.pfx
+*.p12
+
+# Logs and runtime caches
+logs/
+*.log
+*.jsonl
+.ranchgeek-webview/
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build artifacts
+installer/build/
+Server/updates/
+build/
+dist/
+*.spec
+*.pyinstaller/
+.pkg/
+*.tmp
+*.temp
+
+# OS / editors
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+*.swp

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#f5b301"/>
+    </linearGradient>
+  </defs>
+  <path d="M40 150V50h60c25 0 40 12 40 33 0 14-7 24-20 29l22 38h-30l-19-34h-23v34H40zm30-60h27c9 0 14-3 14-10 0-7-5-10-14-10H70v20z" fill="url(#g)"/>
+  <text x="100" y="182" font-family="Segoe UI, Arial" font-size="20" text-anchor="middle" letter-spacing="6" fill="#9fb3c8">RANCH GEEK</text>
+</svg>

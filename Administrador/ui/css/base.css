@@ -1,0 +1,283 @@
+/* ============================================================================
+   base.css — reset, primitivas y utilidades compartidas
+   Solo usa variables de tokens.css.
+   ========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: var(--fs-md);
+  line-height: 1.45;
+  overflow: hidden;                 /* es un kiosco: nunca scroll global */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app, #screen-root {
+  position: fixed;
+  inset: 0;
+}
+
+/* ninguna pantalla scrollea el body; si necesita, scrollea su contenedor */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.scroll::-webkit-scrollbar { width: 10px; }
+.scroll::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+
+h1, h2, h3, h4, p { margin: 0; font-weight: 600; }
+h1 { font-size: var(--fs-2xl); letter-spacing: -0.02em; }
+h2 { font-size: var(--fs-xl); letter-spacing: -0.01em; }
+h3 { font-size: var(--fs-lg); }
+small { font-size: var(--fs-xs); color: var(--fg-muted); }
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* ── primitivas ──────────────────────────────────────────────────────────── */
+
+.btn {
+  --btn-bg: var(--bg-input);
+  --btn-fg: var(--fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 10px var(--space-4);
+  min-height: 42px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease),
+              border-color var(--dur-fast) var(--ease),
+              transform var(--dur-fast) var(--ease);
+  white-space: nowrap;
+}
+.btn:hover   { background: var(--bg-hover); border-color: var(--border-strong); }
+.btn:active  { transform: translateY(1px) scale(0.995); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.btn--primary {
+  --btn-bg: var(--accent);
+  --btn-fg: var(--accent-fg);
+  border-color: transparent;
+  box-shadow: var(--glow);
+}
+.btn--primary:hover { --btn-bg: #29d96a; border-color: transparent; }
+
+.btn--ghost { --btn-bg: transparent; border-color: transparent; color: var(--fg-dim); }
+.btn--ghost:hover { background: var(--bg-hover); color: var(--fg); }
+
+.btn--danger { --btn-bg: rgba(239, 68, 68, 0.14); --btn-fg: #ffb4b4; border-color: rgba(239,68,68,0.3); }
+.btn--danger:hover { --btn-bg: rgba(239, 68, 68, 0.22); }
+
+.btn--sm { min-height: 34px; padding: 6px var(--space-3); font-size: var(--fs-sm); }
+.btn--lg { min-height: 54px; padding: 14px var(--space-5); font-size: var(--fs-lg); border-radius: var(--radius-lg); }
+.btn--block { width: 100%; }
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+}
+
+.input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px var(--space-4);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--fg);
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.input::placeholder { color: var(--fg-muted); }
+.input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-weak);
+}
+
+.field { display: flex; flex-direction: column; gap: var(--space-2); }
+.field > label { font-size: var(--fs-sm); color: var(--fg-dim); }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  background: var(--bg-input);
+  color: var(--fg-dim);
+}
+.badge--ok   { background: rgba(34,197,94,0.15);  color: #86efac; }
+.badge--warn { background: rgba(245,158,11,0.15); color: #fcd34d; }
+.badge--err  { background: rgba(239,68,68,0.15);  color: #fca5a5; }
+.badge--info { background: rgba(56,189,248,0.15); color: #7dd3fc; }
+
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--fg-muted); flex: 0 0 auto; }
+.dot--ok   { background: var(--ok);   box-shadow: 0 0 8px var(--ok); }
+.dot--warn { background: var(--warn); }
+.dot--err  { background: var(--err); }
+
+.muted { color: var(--fg-muted); }
+.dim   { color: var(--fg-dim); }
+.mono  { font-family: var(--font-mono); }
+.center { display: flex; align-items: center; justify-content: center; }
+.row  { display: flex; align-items: center; gap: var(--space-3); }
+.col  { display: flex; flex-direction: column; gap: var(--space-3); }
+.spacer { flex: 1 1 auto; }
+.hidden { display: none !important; }
+
+/* ── overlays y diálogos ─────────────────────────────────────────────────── */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+  background: rgba(5, 7, 11, 0.72);
+  backdrop-filter: blur(6px);
+  animation: overlay-in var(--dur-base) var(--ease);
+}
+.overlay[hidden] { display: none; }
+
+.dialog {
+  width: min(560px, 100%);
+  max-height: min(80vh, 720px);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-elev);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-2);
+  overflow: hidden;
+  animation: dialog-in var(--dur-base) var(--ease);
+}
+.dialog__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+.dialog__title { font-size: var(--fs-lg); font-weight: 700; }
+.dialog__body { padding: var(--space-5); overflow-y: auto; }
+.dialog__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--border);
+}
+
+/* ── toasts ──────────────────────────────────────────────────────────────── */
+
+#toast-host {
+  position: fixed;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  min-width: 260px;
+  max-width: 420px;
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--info);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+  font-size: var(--fs-sm);
+  animation: toast-in var(--dur-base) var(--ease);
+}
+.toast--ok  { border-left-color: var(--ok); }
+.toast--err { border-left-color: var(--err); }
+.toast.dying { animation: toast-out var(--dur-fast) var(--ease) forwards; }
+
+/* ── boot / carga ────────────────────────────────────────────────────────── */
+
+#boot {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  background: var(--bg);
+  transition: opacity var(--dur-slow) var(--ease);
+}
+#boot.done { opacity: 0; pointer-events: none; }
+.boot__mark {
+  width: 52px; height: 52px;
+  border-radius: var(--radius-md);
+  border: 3px solid var(--border-strong);
+  border-top-color: var(--accent);
+  animation: spin 900ms linear infinite;
+}
+#boot[data-offline="1"] .boot__mark { animation: none; border-color: var(--warn); }
+.boot__msg { color: var(--fg-dim); font-size: var(--fs-sm); }
+/* si no hay servidor, el spinner se detiene: no mentir al usuario */
+
+/* ── animaciones globales ───────────────────────────────────────────────── */
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(12px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes toast-out {
+  to { opacity: 0; transform: translateX(12px); }
+}
+
+/* cuando la PC está inactiva, app.js pone [data-idle] en <html> */
+html[data-idle="1"] .anim-only-active { animation-play-state: paused !important; }

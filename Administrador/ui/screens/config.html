@@ -1,0 +1,613 @@
+<!-- config.html — pantalla Configuración (Negocio, Apariencia, Ventas, Bloqueo, Usuarios, Cliente, Impresión y Respaldos)
+     El HTML es estático: los datos del servidor SIEMPRE se pintan con textContent/createElement desde config.js. -->
+<div class="adm-page cfg-page">
+
+  <header class="adm-page__head cfg-head">
+    <div class="cfg-head__text">
+      <h2 class="cfg-title">Configuración</h2>
+      <p class="cfg-subtitle muted">Ajustes del negocio, catálogo de ventas, textos de la pantalla de bloqueo, usuarios del sistema y configuración del cliente.</p>
+    </div>
+    <div class="cfg-head__side">
+      <span id="cfg-readonly" class="badge badge--warn hidden">Solo lectura</span>
+      <button id="cfg-reload" class="btn btn--sm btn--ghost" type="button" title="Volver a leer la configuración del servidor">
+        Actualizar
+      </button>
+    </div>
+  </header>
+
+  <div id="cfg-error" class="cfg-error card hidden" role="alert">
+    <span id="cfg-error-text" class="cfg-error__text"></span>
+    <button id="cfg-error-retry" class="btn btn--sm" type="button">Reintentar</button>
+  </div>
+
+  <div class="adm-tabs cfg-tabs" role="tablist" aria-label="Secciones de configuración">
+    <button id="cfg-tab-negocio" class="adm-tabs__tab cfg-tab is-active" type="button" role="tab"
+            aria-selected="true" aria-controls="cfg-panel-negocio" data-tab="negocio">Negocio</button>
+    <button id="cfg-tab-apariencia" class="adm-tabs__tab cfg-tab" type="button" role="tab"
+            aria-selected="false" aria-controls="cfg-panel-apariencia" tabindex="-1" data-tab="apariencia">Apariencia/Comportamiento</button>
+    <button id="cfg-tab-ventas" class="adm-tabs__tab cfg-tab" type="button" role="tab"
+            aria-selected="false" aria-controls="cfg-panel-ventas" tabindex="-1" data-tab="ventas">Ventas</button>
+    <button id="cfg-tab-lockscreen" class="adm-tabs__tab cfg-tab" type="button" role="tab"
+            aria-selected="false" aria-controls="cfg-panel-lockscreen" tabindex="-1" data-tab="lockscreen">Pantalla de bloqueo</button>
+    <button id="cfg-tab-usuarios" class="adm-tabs__tab cfg-tab" type="button" role="tab"
+            aria-selected="false" aria-controls="cfg-panel-usuarios" tabindex="-1" data-tab="usuarios">Admin/Cajeros</button>
+    <button id="cfg-tab-cliente" class="adm-tabs__tab cfg-tab" type="button" role="tab"
+            aria-selected="false" aria-controls="cfg-panel-cliente" tabindex="-1" data-tab="cliente">Cliente</button>
+    <button id="cfg-tab-impresion" class="adm-tabs__tab cfg-tab" type="button" role="tab"
+            aria-selected="false" aria-controls="cfg-panel-impresion" tabindex="-1" data-tab="impresion">Impresión</button>
+    <button id="cfg-tab-red" class="adm-tabs__tab cfg-tab" type="button" role="tab"
+            aria-selected="false" aria-controls="cfg-panel-red" tabindex="-1" data-tab="red">Red</button>
+    <button id="cfg-tab-dashboard" class="adm-tabs__tab cfg-tab" type="button" role="tab"
+            aria-selected="false" aria-controls="cfg-panel-dashboard" tabindex="-1" data-tab="dashboard">Dashboard</button>
+    <button id="cfg-tab-portal" class="adm-tabs__tab cfg-tab" type="button" role="tab"
+            aria-selected="false" aria-controls="cfg-panel-portal" tabindex="-1" data-tab="portal">Portal</button>
+
+    <button id="cfg-tab-respaldos" class="adm-tabs__tab cfg-tab" type="button" role="tab"
+            aria-selected="false" aria-controls="cfg-panel-respaldos" tabindex="-1" data-tab="respaldos">Respaldos</button>
+    <span id="cfg-loading" class="cfg-tab-loading muted">Cargando…</span>
+  </div>
+
+  <div class="cfg-body scroll">
+
+    <!-- ─────────────────────────── NEGOCIO ─────────────────────────── -->
+    <section id="cfg-panel-negocio" class="cfg-panel" role="tabpanel"
+             aria-labelledby="cfg-tab-negocio" data-panel="negocio">
+      <div class="cfg-grid">
+        <div class="card cfg-card">
+          <header class="cfg-card__head">
+            <h3>Datos del negocio</h3>
+            <p class="muted">Se muestran en tickets, comprobantes y en la pantalla de bloqueo del cliente.</p>
+          </header>
+          <div class="cfg-fields">
+            <div class="field cfg-field--full">
+              <label for="cfg-business-name">Nombre del negocio</label>
+              <input id="cfg-business-name" class="input" type="text" autocomplete="off"
+                     placeholder="Cyber Café El Ranch" maxlength="80">
+            </div>
+            <div class="field">
+              <label for="cfg-business-phone">Teléfono</label>
+              <input id="cfg-business-phone" class="input" type="tel" autocomplete="off"
+                     placeholder="555-123-4567" maxlength="40">
+            </div>
+            <div class="field">
+              <label for="cfg-currency">Moneda</label>
+              <select id="cfg-currency" class="input cfg-select"></select>
+            </div>
+            <div class="field cfg-field--full">
+              <label for="cfg-business-address">Dirección</label>
+              <input id="cfg-business-address" class="input" type="text" autocomplete="off"
+                     placeholder="Av. Principal 123" maxlength="120">
+            </div>
+          </div>
+        </div>
+
+        <aside class="card cfg-aside">
+          <h3>Cómo se guarda</h3>
+          <ul class="cfg-notes">
+            <li>Los cambios se envían al servidor al presionar <strong>Guardar cambios</strong>.</li>
+            <li>Si una clave no existía, se crea con el valor que escribas.</li>
+            <li>Los valores se guardan como texto: <span class="mono">“1500”</span>, <span class="mono">“MXN”</span>.</li>
+          </ul>
+          <p class="cfg-hint muted">El nombre y la dirección del ticket de impresión se editan aparte, en la configuración de impresión.</p>
+        </aside>
+      </div>
+
+      <div class="card cfg-card cfg-identity" id="cfg-identity-card">
+        <header class="cfg-card__head">
+          <h3>Identidad del local</h3>
+          <p class="muted">Estos datos se muestran en el menú del cliente: nombre, sucursal, lema y logo.</p>
+        </header>
+        <div class="cfg-fields">
+          <div class="field">
+            <label for="cfg-menu-shop">Nombre del local</label>
+            <input id="cfg-menu-shop" class="input" type="text" autocomplete="off" maxlength="80" placeholder="Ranch-Geek">
+          </div>
+          <div class="field">
+            <label for="cfg-menu-branch">Sucursal</label>
+            <input id="cfg-menu-branch" class="input" type="text" autocomplete="off" maxlength="80" placeholder="Sucursal Centro">
+          </div>
+          <div class="field cfg-field--full">
+            <label for="cfg-menu-tagline">Lema / tagline</label>
+            <input id="cfg-menu-tagline" class="input" type="text" autocomplete="off" maxlength="120" placeholder="Tu cyber, tus juegos">
+          </div>
+        </div>
+        <div class="cfg-logo-editor">
+          <div class="cfg-logo-preview" id="cfg-logo-preview">
+            <span class="cfg-logo-preview__empty">Sin logo</span>
+          </div>
+          <div class="cfg-logo-editor__body">
+            <label class="cfg-field-label" for="cfg-logo-url">Logo del local</label>
+            <input id="cfg-logo-url" class="input cfg-logo-url" type="text" readonly placeholder="Sin imagen">
+            <div class="cfg-logo-actions">
+              <button id="cfg-logo-choose" class="btn btn--sm btn--primary" type="button">Elegir imagen</button>
+              <button id="cfg-logo-upload" class="btn btn--sm" type="button">Subir imagen</button>
+              <button id="cfg-logo-remove" class="btn btn--sm btn--ghost" type="button">Quitar</button>
+              <input id="cfg-logo-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+            </div>
+            <p class="cfg-help muted" id="cfg-logo-status">PNG, JPG, WEBP o GIF. Se guarda en el servidor y el menú usa la URL.</p>
+          </div>
+        </div>
+      </div>
+
+
+      <footer class="cfg-savebar">
+        <span class="cfg-status" data-status="negocio" data-state="clean">Sin cambios</span>
+        <button class="btn btn--primary cfg-save" type="button" data-save="negocio">Guardar cambios</button>
+      </footer>
+    </section>
+
+    <!-- ─────────────────────────── APARIENCIA ─────────────────────────── -->
+    <section id="cfg-panel-apariencia" class="cfg-panel" role="tabpanel"
+             aria-labelledby="cfg-tab-apariencia" data-panel="apariencia" hidden>
+      <div class="card cfg-card" id="cfg-admin-behavior">
+        <div class="cfg-card__head">
+          <h3>Comportamiento del administrador</h3>
+          <p>Elegí qué pasa al cerrar esta ventana o cerrar sesión. Se guarda solo para esta PC.</p>
+        </div>
+        <div class="cfg-grid">
+          <label class="field" for="cfg-behavior-close">
+            <span>Al cerrar la ventana (X)</span>
+            <select id="cfg-behavior-close" class="input cfg-select">
+              <option value="cash_close">Hacer corte de caja y cerrar</option>
+              <option value="minimize">Minimizar, sin cerrar sesión</option>
+              <option value="close">Cerrar sin corte</option>
+            </select>
+          </label>
+          <label class="field" for="cfg-behavior-logout">
+            <span>Al cerrar sesión</span>
+            <select id="cfg-behavior-logout" class="input cfg-select">
+              <option value="cash_close">Hacer corte de caja antes de salir</option>
+              <option value="close">Salir directo, sin corte</option>
+            </select>
+          </label>
+          <label class="field" for="cfg-behavior-minimize">
+            <span>Si elegís minimizar</span>
+            <select id="cfg-behavior-minimize" class="input cfg-select">
+              <option value="tray">A la bandeja del sistema</option>
+              <option value="taskbar">A la barra de tareas</option>
+            </select>
+          </label>
+        </div>
+        <p class="cfg-hint muted">
+          Con un solo empleado, cada corte queda a nombre del usuario actual y su caja; no hay que elegir empleado.
+          Si usás varias personas, cada una conserva su propio corte.
+        </p>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:12px">
+          <button id="cfg-behavior-save" class="btn btn--primary btn--sm" type="button">Guardar comportamiento</button>
+          <span id="cfg-behavior-status" class="muted" role="status"></span>
+        </div>
+      </div>
+
+      <div class="cfg-theme-layout">
+        <div class="card cfg-card">
+          <header class="cfg-card__head">
+            <h3>Tema del cliente</h3>
+            <p class="muted">Colores y presets del menú de juegos. Se guardan en <span class="mono">client_menu_json</span>.</p>
+          </header>
+          <div class="cfg-theme-grid" id="cfg-client-themes"></div>
+          <div class="cfg-theme-colors">
+            <label class="field" for="cfg-client-accent">
+              <span class="cfg-field-label">Color de acento</span>
+              <input id="cfg-client-accent" class="input cfg-color-input" type="color" value="#6c8cff">
+            </label>
+            <label class="field" for="cfg-client-secondary">
+              <span class="cfg-field-label">Color secundario</span>
+              <input id="cfg-client-secondary" class="input cfg-color-input" type="color" value="#ffd166">
+            </label>
+            <label class="field" for="cfg-client-bg">
+              <span class="cfg-field-label">Color de fondo</span>
+              <input id="cfg-client-bg" class="input cfg-color-input" type="color" value="#050814">
+            </label>
+          </div>
+          <div class="cfg-theme-preview" id="cfg-theme-preview">
+            <div class="cfg-tp-banner"><strong id="cfg-tp-title">Ranch-Geek</strong><span>VISTA PREVIA</span></div>
+            <div class="cfg-tp-row">
+              <span class="cfg-tp-btn">BOTÓN</span>
+              <span class="cfg-tp-pill">CATEGORÍA</span>
+              <span class="cfg-tp-text">Texto de ejemplo</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card cfg-card">
+          <header class="cfg-card__head">
+            <h3>Tema del administrador</h3>
+            <p class="muted">Misma apariencia para el panel de administración: presets, colores y vista previa.</p>
+          </header>
+          <div class="cfg-theme-grid" id="cfg-admin-themes"></div>
+          <div class="cfg-theme-colors">
+            <label class="field" for="cfg-admin-accent">
+              <span class="cfg-field-label">Color de acento</span>
+              <input id="cfg-admin-accent" class="input cfg-color-input" type="color" value="#22c55e">
+            </label>
+            <label class="field" for="cfg-admin-secondary">
+              <span class="cfg-field-label">Color secundario</span>
+              <input id="cfg-admin-secondary" class="input cfg-color-input" type="color" value="#f5b301">
+            </label>
+            <label class="field" for="cfg-admin-bg">
+              <span class="cfg-field-label">Color de fondo</span>
+              <input id="cfg-admin-bg" class="input cfg-color-input" type="color" value="#0b0d12">
+            </label>
+          </div>
+          <div class="cfg-theme-preview" id="cfg-admin-theme-preview">
+            <div class="cfg-tp-banner"><strong>ADMINISTRACIÓN</strong><span>VISTA PREVIA</span></div>
+            <div class="cfg-tp-row">
+              <span class="cfg-tp-btn">BOTÓN</span>
+              <span class="cfg-tp-pill">CATEGORÍA</span>
+              <span class="cfg-tp-text">Texto de ejemplo</span>
+            </div>
+          </div>
+          <p class="cfg-hint muted">Se aplica al instante y al recargar el administrador.</p>
+        </div>
+      </div>
+
+
+      <div class="card cfg-card" id="cfg-ui-language-card">
+        <header class="cfg-card__head">
+          <h3>Idioma de la interfaz</h3>
+          <p class="muted">Se aplica al administrador y al cliente. Español, inglés y ruso.</p>
+        </header>
+        <div class="cfg-fields">
+          <div class="field">
+            <label for="cfg-ui-language">Idioma</label>
+            <select id="cfg-ui-language" class="input cfg-select">
+              <option value="es">Español</option>
+              <option value="en">Inglés</option>
+              <option value="ru">Ruso</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card cfg-card" id="cfg-admin-start-card">
+        <header class="cfg-card__head">
+          <h3>Pantalla inicial del administrador</h3>
+          <p class="muted">Elegí qué pantalla abrir al iniciar el panel. La última vista manual del usuario se conserva durante la sesión.</p>
+        </header>
+        <div class="cfg-fields">
+          <div class="field">
+            <label for="cfg-admin-start-screen">Pantalla inicial</label>
+            <select id="cfg-admin-start-screen" class="input cfg-select">
+              <option value="estaciones">Estaciones</option>
+              <option value="ventas">Ventas</option>
+            </select>
+          </div>
+          <div class="field" id="cfg-admin-start-view-field">
+            <label for="cfg-admin-start-view">Vista de Estaciones</label>
+            <select id="cfg-admin-start-view" class="input cfg-select">
+              <option value="cards">Tarjetas</option>
+              <option value="list">Lista</option>
+              <option value="compact">Compacto</option>
+              <option value="map">Mapa</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <footer class="cfg-savebar">
+        <span class="cfg-status" data-status="apariencia" data-state="clean">Sin cambios</span>
+        <button class="btn btn--primary cfg-save" type="button" data-save="apariencia">Guardar cambios</button>
+      </footer>
+    </section>
+
+    <!-- ─────────────────────────── VENTAS ─────────────────────────── -->
+    <section id="cfg-panel-ventas" class="cfg-panel" role="tabpanel"
+             aria-labelledby="cfg-tab-ventas" data-panel="ventas" hidden>
+
+      <div class="adm-toolbar cfg-ventas-toolbar">
+        <div class="cfg-search">
+          <input id="cfg-ventas-search" class="input" type="search" autocomplete="off"
+                 placeholder="Buscar por descripción, código o categoría…" aria-label="Buscar producto">
+        </div>
+        <select id="cfg-ventas-filter-category" class="input cfg-select cfg-ventas-filter"
+                aria-label="Filtrar por categoría"></select>
+        <span class="spacer"></span>
+        <button id="cfg-ventas-new" class="btn btn--primary btn--sm" type="button">Nuevo</button>
+        <button id="cfg-ventas-import-xlsx" class="btn btn--primary btn--sm" type="button"
+                title="Importar el catálogo desde un archivo .xlsx con mapeo de columnas">Importar Excel</button>
+        <button id="cfg-ventas-export-xlsx" class="btn btn--primary btn--sm" type="button"
+                title="Exportar el catálogo actual a .xlsx">Exportar Excel</button>
+        <button id="cfg-ventas-delete" class="btn btn--sm btn--danger" type="button" disabled
+                title="Elimina el producto seleccionado en la tabla">Eliminar</button>
+        <button id="cfg-ventas-demo" class="btn btn--sm" type="button">Importar demo</button>
+        <button id="cfg-ventas-import" class="btn btn--sm" type="button">Importar CSV</button>
+        <button id="cfg-ventas-export" class="btn btn--sm" type="button">Exportar CSV</button>
+        <button id="cfg-ventas-kiosk" class="btn btn--sm" type="button">Kiosko</button>
+        <button id="cfg-ventas-ticket" class="btn btn--sm" type="button">Tickets</button>
+        <button id="cfg-ventas-categories" class="btn btn--sm" type="button">Categorías</button>
+        <input id="cfg-ventas-csv-input" class="hidden" type="file"
+               accept=".csv,text/csv,.txt" aria-hidden="true" tabindex="-1">
+      </div>
+
+      <div class="card cfg-ventas-card">
+        <div class="cfg-ventas-card__head">
+          <span id="cfg-ventas-summary" class="muted"></span>
+          <span id="cfg-ventas-selection" class="muted"></span>
+        </div>
+        <div id="cfg-ventas-table-wrap" class="cfg-table-wrap hidden">
+          <table class="adm-table cfg-ventas-table" id="cfg-ventas-table">
+            <thead>
+              <tr>
+                <th scope="col">Descripción</th>
+                <th scope="col">Código</th>
+                <th scope="col">Categoría</th>
+                <th scope="col" class="cfg-num-col">Venta</th>
+                <th scope="col" class="cfg-num-col">Mayoreo</th>
+                <th scope="col" class="cfg-num-col">Stock</th>
+                <th scope="col" class="cfg-num-col">Puntos</th>
+                <th scope="col" class="cfg-actions-col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="cfg-ventas-tbody"></tbody>
+          </table>
+        </div>
+        <div id="cfg-ventas-loading" class="cfg-empty muted">Cargando catálogo…</div>
+        <div id="cfg-ventas-empty" class="cfg-empty hidden">
+          <p class="cfg-empty__title">No hay productos en el catálogo</p>
+          <p class="muted cfg-empty__text">Creá el primero con <strong>Nuevo</strong> o cargá ejemplos con <strong>Importar demo</strong>.</p>
+        </div>
+      </div>
+
+      <p class="cfg-hint muted">
+        Los cambios del catálogo, categorías, kiosko y tickets se guardan juntos con <strong>Guardar cambios</strong>.
+        Los productos se guardan con la forma real del backend (POS y cliente) y el catálogo se refresca al guardar.
+      </p>
+
+      <footer class="cfg-savebar">
+        <span class="cfg-status" data-status="ventas" data-state="clean">Sin cambios</span>
+        <button class="btn btn--primary cfg-save" type="button" data-save="ventas">Guardar cambios</button>
+      </footer>
+    </section>
+
+    <!-- ────────────────────── PANTALLA DE BLOQUEO ────────────────────── -->
+    <section id="cfg-panel-lockscreen" class="cfg-panel" role="tabpanel"
+             aria-labelledby="cfg-tab-lockscreen" data-panel="lockscreen" hidden>
+      <div class="card cfg-card">
+        <p class="muted">Las formas de inicio de sesión, PIN, invitado y creación de cuentas se configuran en
+          <strong>Cliente → Acceso del cliente</strong> y <strong>Cliente → Registro de usuarios</strong>.</p>
+      </div>
+      <div class="card cfg-card cfg-login-card" hidden>
+        <header class="cfg-card__head">
+          <h3>Formas de inicio de sesión</h3>
+          <p class="muted">Elegí cómo pueden ingresar los usuarios desde la pantalla de bloqueo. Debe quedar
+            habilitada al menos una forma.</p>
+        </header>
+        <div class="cfg-login-block">
+          <fieldset class="cfg-login-modes">
+            <legend class="cfg-login-legend">Modos habilitados</legend>
+            <label class="cfg-check cfg-login-mode">
+              <input id="cfg-ls-login-client" type="checkbox" checked>
+              <span class="cfg-login-mode__text">
+                <strong>Permitir inicio de sesión de cliente (usuario y contraseña)</strong>
+                <span>El cliente entra con el usuario y la contraseña de su cuenta.</span>
+              </span>
+            </label>
+            <label class="cfg-check cfg-login-mode">
+              <input id="cfg-ls-login-admin" type="checkbox" checked>
+              <span class="cfg-login-mode__text">
+                <strong>Permitir inicio de sesión de administrador (usuario y contraseña)</strong>
+                <span>Acceso con credenciales de administrador o cajero.</span>
+              </span>
+            </label>
+            <label class="cfg-check cfg-login-mode">
+              <input id="cfg-ls-login-guest" type="checkbox">
+              <span class="cfg-login-mode__text">
+                <strong>Permitir acceso de invitado sin cuenta</strong>
+                <span>Entra directo sin usuario; la sesión se cobra como mostrador.</span>
+              </span>
+            </label>
+          </fieldset>
+
+          <div class="cfg-fields cfg-login-details">
+            <div class="field" id="cfg-ls-guest-minutes-field">
+              <label for="cfg-ls-guest-minutes">Minutos por defecto del invitado</label>
+              <input id="cfg-ls-guest-minutes" class="input" type="number" min="5" max="240" step="1"
+                     inputmode="numeric" value="30">
+              <p class="cfg-hint muted">El invitado se cobra como sesión sin cliente (Mostrador).</p>
+            </div>
+            <div class="field">
+              <label for="cfg-ls-client-title">Título del formulario de ingreso</label>
+              <input id="cfg-ls-client-title" class="input" type="text" autocomplete="off" maxlength="80"
+                     placeholder="Ingresá con tu cuenta">
+            </div>
+            <div class="field">
+              <label for="cfg-ls-admin-title">Título del modo administrador</label>
+              <input id="cfg-ls-admin-title" class="input" type="text" autocomplete="off" maxlength="80"
+                     placeholder="Acceso de administrador">
+            </div>
+            <div class="field">
+              <label for="cfg-ls-guest-title">Título del modo invitado</label>
+              <input id="cfg-ls-guest-title" class="input" type="text" autocomplete="off" maxlength="80"
+                     placeholder="Acceso de invitado">
+            </div>
+          </div>
+
+          <label class="cfg-check cfg-login-pinpad">
+            <input id="cfg-ls-show-pinpad" type="checkbox">
+            <span>Mostrar acceso alternativo con PIN (legacy)</span>
+          </label>
+
+          <p id="cfg-ls-login-error" class="cfg-inline-error" role="alert" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="cfg-grid">
+        <div class="card cfg-card">
+          <header class="cfg-card__head">
+            <h3>Textos de la pantalla de bloqueo</h3>
+            <p class="muted">Mensajes que ve el cliente cuando la PC está libre o esperando PIN.</p>
+          </header>
+          <div class="cfg-fields cfg-fields--single">
+            <div class="field">
+              <label for="cfg-ls-title">Título</label>
+              <input id="cfg-ls-title" class="input" type="text" autocomplete="off"
+                     placeholder="Bienvenido al Cyber" maxlength="80">
+            </div>
+            <div class="field">
+              <label for="cfg-ls-welcome">Texto de bienvenida</label>
+              <textarea id="cfg-ls-welcome" class="input cfg-textarea" rows="3"
+                        placeholder="Ingresá con tu cuenta" maxlength="240"></textarea>
+            </div>
+            <div class="field">
+              <label for="cfg-ls-footer">Mensaje del pie</label>
+              <textarea id="cfg-ls-footer" class="input cfg-textarea" rows="2"
+                        placeholder="Consultá en recepción por promociones" maxlength="200"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <aside class="card cfg-aside cfg-preview-card">
+          <h3>Vista previa</h3>
+          <div class="cfg-preview" aria-hidden="true">
+            <div id="cfg-preview-title" class="cfg-preview__title">—</div>
+            <div id="cfg-preview-welcome" class="cfg-preview__welcome">—</div>
+            <div class="cfg-preview__pin">••••</div>
+            <div id="cfg-preview-footer" class="cfg-preview__footer">—</div>
+          </div>
+          <p class="cfg-hint muted">El fondo, el video y la disposición de widgets se editan en el editor de pantalla de bloqueo.</p>
+        </aside>
+      </div>
+
+      <div class="card cfg-card cfg-ls-style-card">
+        <header class="cfg-card__head">
+          <h3>Fuente, color y efecto de la pantalla de reposo</h3>
+          <p class="muted">Se aplica a cada texto del reposo. Dejá “Predeterminada” para usar la tipografía del sistema.</p>
+        </header>
+        <input id="cfg-ls-idle-style" type="hidden" value="{}">
+        <div id="cfg-ls-style-editor" class="cfg-ls-style-editor"></div>
+      </div>
+
+      <footer class="cfg-savebar">
+        <span class="cfg-status" data-status="lockscreen" data-state="clean">Sin cambios</span>
+        <button class="btn btn--primary cfg-save" type="button" data-save="lockscreen">Guardar cambios</button>
+      </footer>
+    </section>
+
+    <!-- ─────────────────────────── USUARIOS ─────────────────────────── -->
+    <section id="cfg-panel-usuarios" class="cfg-panel" role="tabpanel"
+             aria-labelledby="cfg-tab-usuarios" data-panel="usuarios" hidden>
+
+      <div class="adm-toolbar cfg-users-toolbar">
+        <div class="cfg-search">
+          <input id="cfg-users-search" class="input" type="search" autocomplete="off"
+                 placeholder="Buscar admin o cajero…" aria-label="Buscar admin o cajero">
+        </div>
+        <select id="cfg-users-role" class="input cfg-select cfg-role-filter" aria-label="Filtrar por rol">
+          <option value="">Administradores y cajeros</option>
+          <option value="ADMIN">Administradores</option>
+          <option value="CASHIER">Cajeros</option>
+        </select>
+        <span class="spacer"></span>
+        <button id="cfg-users-refresh" class="btn btn--sm" type="button">Actualizar</button>
+        <button id="cfg-users-new" class="btn btn--primary btn--sm" type="button">Nuevo admin/cajero</button>
+      </div>
+
+      <div class="card cfg-users-card">
+        <div class="cfg-table-wrap hidden" id="cfg-users-table-wrap">
+          <table class="adm-table cfg-users-table" id="cfg-users-table">
+            <thead>
+              <tr>
+                <th scope="col">Usuario</th>
+                <th scope="col">Nombre completo</th>
+                <th scope="col">Rol</th>
+                <th scope="col">Estado</th>
+                <th scope="col" class="cfg-actions-col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="cfg-users-tbody"></tbody>
+          </table>
+        </div>
+        <div id="cfg-users-loading" class="cfg-empty muted">Cargando usuarios…</div>
+        <div id="cfg-users-empty" class="cfg-empty hidden">
+          <p class="cfg-empty__title">No hay administradores ni cajeros</p>
+          <p class="muted cfg-empty__text">Creá el primero con el botón "Nuevo admin/cajero".</p>
+        </div>
+        <div id="cfg-users-error" class="cfg-empty hidden">
+          <p class="cfg-empty__title">No se pudo cargar la lista de usuarios</p>
+          <p class="muted cfg-empty__text" id="cfg-users-error-text">—</p>
+          <button id="cfg-users-retry" class="btn btn--sm" type="button">Reintentar</button>
+        </div>
+      </div>
+
+      <p class="cfg-hint muted">
+        Altas y edición de administradores y cajeros. Los clientes se gestionan en la pantalla <strong>Clientes</strong>.
+        Las cuentas desactivadas no pueden iniciar sesión y la cuenta maestra no se puede desactivar.
+      </p>
+    </section>
+
+    <!-- ─────────────────────────── CLIENTE ─────────────────────────── -->
+    <!-- El contenido lo construye ui/js/config_cliente.js al abrir la pestaña. -->
+    <section id="cfg-panel-cliente" class="cfg-panel" role="tabpanel"
+             aria-labelledby="cfg-tab-cliente" data-panel="cliente" hidden>
+      <div id="cfg-cliente-root" class="cfg-module-root"></div>
+    </section>
+
+    <!-- ─────────────────────────── IMPRESIÓN ───────────────────────── -->
+    <!-- El contenido lo construye ui/js/config_print.js al abrir la pestaña. -->
+    <section id="cfg-panel-impresion" class="cfg-panel" role="tabpanel"
+             aria-labelledby="cfg-tab-impresion" data-panel="impresion" hidden>
+      <div id="cfg-print-root" class="cfg-module-root"></div>
+    </section>
+
+    <!-- ─────────────────────────── RESPALDOS ───────────────────────── -->
+    <!-- El contenido lo construye ui/js/respaldos.js al abrir la pestaña. -->
+    <section id="cfg-panel-dashboard" class="cfg-panel" role="tabpanel"
+             aria-labelledby="cfg-tab-dashboard" data-panel="dashboard" hidden>
+      <div id="cfg-dash-root" class="cfg-module-root"><p class="cfg-help">Cargando…</p></div>
+    </section>
+
+    <section id="cfg-panel-portal" class="cfg-panel" role="tabpanel"
+             aria-labelledby="cfg-tab-portal" data-panel="portal" hidden>
+      <div id="cfg-portal-root" class="cfg-module-root"></div>
+    </section>
+
+    <section id="cfg-panel-red" class="cfg-panel" role="tabpanel"
+             aria-labelledby="cfg-tab-red" data-panel="red" hidden>
+<div class="card cfg-card" id="cfg-cash-register-card">
+        <header class="cfg-card__head">
+          <h3>Este equipo / Caja</h3>
+          <p class="muted">Definí si esta PC administra el servidor local o si es una caja conectada a otro servidor.</p>
+        </header>
+        <div class="cfg-fields">
+          <div class="field">
+            <label for="cfg-cash-mode">Modo de este equipo</label>
+            <select id="cfg-cash-mode" class="input cfg-select">
+              <option value="server">Servidor (local)</option>
+              <option value="cash">Caja conectada a un servidor</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfg-cash-name">Nombre de la caja</label>
+            <input id="cfg-cash-name" class="input" type="text" maxlength="40" placeholder="CAJA 1" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="cfg-cash-sector">Sector / Área</label>
+            <input id="cfg-cash-sector" class="input" type="text"
+                   maxlength="40" placeholder="Ej: PISO 1, COCINA, ÁREA 3" autocomplete="off">
+          </div>
+          <div class="field cfg-field--full" id="cfg-cash-url-field">
+            <label for="cfg-server-url">URL del servidor</label>
+            <input id="cfg-server-url" class="input" type="url" placeholder="http://192.168.0.93:8060" autocomplete="off">
+          </div>
+          <div class="field cfg-field--full" id="cfg-cash-test-field">
+            <button class="btn btn--sm" id="cfg-cash-test" type="button">Probar conexión</button>
+            <span class="cfg-help" id="cfg-cash-test-status"></span>
+          </div>
+        </div>
+        <p class="cfg-hint muted" id="cfg-cash-restart-note">Al guardar, reiniciá el administrador para aplicar el modo caja y el servidor.</p>
+      </div>
+
+      <div id="cfg-net-root" class="cfg-module-root"></div>
+    
+      <footer class="cfg-savebar">
+        <span class="cfg-status" data-status="red" data-state="clean">Sin cambios</span>
+        <button class="btn btn--primary cfg-save" type="button" data-save="red">Guardar cambios</button>
+      </footer>
+</section>
+
+    <section id="cfg-panel-respaldos" class="cfg-panel" role="tabpanel"
+             aria-labelledby="cfg-tab-respaldos" data-panel="respaldos" hidden>
+      <div id="cfg-backup-root" class="cfg-module-root"></div>
+    </section>
+
+  </div>
+</div>

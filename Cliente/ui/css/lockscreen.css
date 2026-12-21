@@ -1,0 +1,834 @@
+/* ============================================================================
+   lockscreen.css — pantalla de bloqueo del cliente (prefijo ls-)
+   Reglas: solo variables de tokens.css, animaciones solo transform/opacity,
+   sin scroll del body (la pantalla ocupa el viewport y recorta).
+   ========================================================================== */
+
+/* ── marco de la pantalla ───────────────────────────────────────────────── */
+
+.ls-screen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(var(--space-3), 2.2vh, var(--space-5));
+  padding: clamp(var(--space-4), 2.4vh, var(--space-6)) clamp(var(--space-4), 3vw, var(--space-7));
+  overflow: hidden;
+  background:
+    radial-gradient(900px 620px at 82% 12%, var(--accent-weak), transparent 62%),
+    radial-gradient(760px 520px at 8% 92%, var(--accent-weak), transparent 66%),
+    linear-gradient(160deg, var(--bg-elev) 0%, var(--bg) 48%, var(--bg-elev) 100%);
+}
+
+.ls-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ── fondo del cliente configurado desde el admin (imagen o video) ──────── */
+
+.ls-client-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.ls-client-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease);
+  pointer-events: none;
+}
+.ls-client-bg--ready::after { opacity: 0.35; }
+.ls-client-bg__video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease);
+  pointer-events: none;
+}
+.ls-client-bg--ready .ls-client-bg__video { opacity: 1; }
+/* Con fondo del cliente, la pantalla deja ver la capa (el contenido va z=2). */
+.ls-screen.ls-has-client-bg { background: transparent; }
+
+.ls-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(1100px 720px at 18% 8%, var(--accent-weak), transparent 60%),
+    linear-gradient(180deg, transparent 62%, var(--bg) 100%);
+  opacity: 0.8;
+}
+
+/* ── barra superior: estación + conexión ────────────────────────────────── */
+
+.ls-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 1480px;
+  min-height: 44px;
+  margin-inline: auto;
+}
+
+.ls-station {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.ls-station__mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--accent-weak-2);
+  border-radius: var(--radius-md);
+  background: var(--accent-weak);
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.ls-station__meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ls-station__label {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.ls-station__name {
+  max-width: 34ch;
+  overflow: hidden;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--fg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ls-top__right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.ls-badge {
+  padding: 6px 12px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.ls-dev-exit {
+  flex: 0 0 auto;
+  color: var(--fg-muted);
+}
+.ls-dev-exit[hidden] {
+  display: none;
+}
+
+/* ── cuerpo: reloj + tarjeta de login ───────────────────────────────────── */
+
+.ls-main {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(340px, 460px);
+  align-items: center;
+  gap: clamp(var(--space-5), 5vw, var(--space-8));
+  width: 100%;
+  max-width: 1480px;
+  min-height: 0;
+  margin-inline: auto;
+}
+
+.ls-clock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ls-clock__kicker {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.ls-clock__time {
+  font-family: var(--font-mono);
+  font-size: clamp(var(--fs-3xl), 9.5vh, 128px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--fg);
+}
+
+.ls-clock__date {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  text-transform: none; /* en español solo va mayúscula la primera letra */
+  color: var(--fg-dim);
+}
+
+.ls-clock__hint {
+  max-width: 42ch;
+  font-size: var(--fs-md);
+  color: var(--fg-muted);
+}
+
+.ls-clock__admin-hint {
+  max-width: 46ch;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--warn);
+}
+
+.ls-card {
+  justify-self: end;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 460px;
+  padding: clamp(var(--space-4), 3vh, var(--space-6));
+  background: var(--bg-card);
+  border-color: var(--border-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-2);
+}
+
+.ls-card__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ls-card__title {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.ls-card__sub {
+  font-size: var(--fs-sm);
+  color: var(--fg-muted);
+}
+
+.ls-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ls-pin {
+  height: clamp(54px, 7.5vh, 66px);
+  padding-inline: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xl);
+  letter-spacing: 0.45em;
+  text-align: center;
+  text-indent: 0.45em;
+}
+.ls-pin::placeholder {
+  letter-spacing: 0.25em;
+  color: var(--fg-muted);
+}
+.ls-pin:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ls-pin:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ls-error {
+  min-height: 1.4em;
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--err);
+}
+.ls-error:empty {
+  visibility: hidden;
+}
+.ls-error.is-info {
+  color: var(--info);
+}
+
+.ls-submit {
+  margin-top: var(--space-1);
+}
+
+/* ── modo administrador: contraseña con botón mostrar/ocultar ───────────── */
+
+.ls-pass-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+.ls-pass-row .input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ls-pass-toggle {
+  flex: 0 0 auto;
+  min-width: 92px;
+}
+
+/* ── acciones alternativas y acceso restringido ─────────────────────────── */
+
+.ls-alt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.ls-alt-actions .btn {
+  flex: 0 1 auto;
+}
+
+.ls-restricted {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--warn);
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.ls-back {
+  align-self: flex-start;
+}
+
+/* ── panel de conexión / registro de la PC ──────────────────────────────── */
+
+.ls-setup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ls-setup__text {
+  font-size: var(--fs-sm);
+  color: var(--fg-dim);
+}
+
+.ls-setup__retry {
+  align-self: flex-start;
+}
+
+.ls-server-row {
+  display: flex;
+  align-items: stretch;
+}
+
+.ls-server-prefix {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  padding: 0 var(--space-3);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-right: 0;
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  color: var(--fg-muted);
+  font-size: var(--fs-sm);
+}
+
+.ls-server-row .input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+.ls-setup__status {
+  min-height: 1.4em;
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ok);
+}
+.ls-setup__status.is-error {
+  color: var(--err);
+}
+
+.ls-setup__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.ls-setup__actions .btn {
+  flex: 1 1 auto;
+}
+
+.ls-setup__chips {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ls-setup__chips-label {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.ls-setup__chips-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.ls-setup__chip {
+  font-family: var(--font-mono);
+}
+
+/* Si el panel necesita más alto que la tarjeta, scrollea la tarjeta (no el body). */
+.ls-card.ls-card--setup {
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* ── modo invitado ──────────────────────────────────────────────────────── */
+
+.ls-guest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.ls-guest__text {
+  font-size: var(--fs-md);
+  color: var(--fg-dim);
+}
+.ls-guest__text strong {
+  font-size: var(--fs-lg);
+  color: var(--fg);
+}
+.ls-guest__note {
+  font-size: var(--fs-xs);
+  color: var(--fg-muted);
+}
+
+/* ── aviso de servidor caído ────────────────────────────────────────────── */
+
+.ls-offline-note {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--warn);
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.ls-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-xs);
+  color: var(--fg-muted);
+}
+
+.ls-card__foot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.ls-support {
+  flex: 0 0 auto;
+}
+
+/* ── shake del PIN incorrecto (solo transform) ──────────────────────────── */
+
+@keyframes ls-shake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-9px); }
+  40%      { transform: translateX(8px); }
+  60%      { transform: translateX(-6px); }
+  80%      { transform: translateX(3px); }
+}
+
+.ls-card.ls-shake {
+  animation: ls-shake 340ms var(--ease);
+}
+
+/* ── tira inferior: promociones + top recargas ──────────────────────────── */
+
+.ls-foot {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 1480px;
+  margin-inline: auto;
+  padding: var(--space-4) var(--space-5);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.ls-foot__title {
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.ls-promos {
+  min-width: 0;
+}
+
+.ls-promos__list {
+  display: flex;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.ls-promo {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.ls-promo__icon {
+  flex: 0 0 auto;
+  font-size: var(--fs-lg);
+  line-height: 1.1;
+}
+
+.ls-promo__text {
+  min-width: 0;
+}
+
+.ls-promo__title {
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--fg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ls-promo__desc {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--fs-xs);
+  color: var(--fg-muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.ls-topups {
+  min-width: 0;
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--border);
+}
+
+.ls-topups__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ls-topup {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--fs-sm);
+}
+
+.ls-topup__rank {
+  flex: 0 0 auto;
+  width: 2.2em;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--fg-muted);
+}
+
+.ls-topup__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-dim);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ls-topup__total {
+  flex: 0 0 auto;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--fg);
+}
+
+/* ── sesión administrativa: pantalla desbloqueada + barra inferior ──────── */
+
+.ls-screen.ls-admin-active .ls-card,
+.ls-screen.ls-admin-active .ls-foot {
+  display: none;
+}
+
+.ls-adminbar {
+  position: absolute;
+  right: clamp(var(--space-4), 3vw, var(--space-7));
+  bottom: clamp(var(--space-4), 3vh, var(--space-6));
+  left: clamp(var(--space-4), 3vw, var(--space-7));
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  width: auto;
+  max-width: 1480px;
+  margin-inline: auto;
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-card);
+  border: 1px solid var(--warn);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
+}
+
+.ls-adminbar__dot {
+  flex: 0 0 auto;
+}
+
+.ls-adminbar__meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ls-adminbar__title {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--warn);
+}
+
+.ls-adminbar__user {
+  overflow: hidden;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--fg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ls-adminbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* ── adaptación a pantallas más chicas / bajas ──────────────────────────── */
+
+@media (max-width: 1120px) {
+  .ls-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+  .ls-card {
+    justify-self: center;
+    max-width: 520px;
+  }
+  .ls-foot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ls-topups {
+    padding-top: var(--space-3);
+    padding-left: 0;
+    border-top: 1px solid var(--border);
+    border-left: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .ls-adminbar {
+    align-items: flex-start;
+  }
+  .ls-adminbar__actions {
+    width: 100%;
+  }
+  .ls-adminbar__actions .btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-height: 800px) {
+  .ls-screen {
+    gap: var(--space-3);
+    padding-block: var(--space-4);
+  }
+  .ls-clock__time {
+    font-size: clamp(var(--fs-2xl), 8.5vh, 96px);
+  }
+  .ls-clock__hint {
+    display: none;
+  }
+  .ls-card {
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+  }
+  .ls-card__sub {
+    display: none;
+  }
+  .ls-foot {
+    padding: var(--space-3) var(--space-4);
+  }
+  .ls-promo__desc {
+    -webkit-line-clamp: 1;
+  }
+}
+
+@media (max-height: 700px) {
+  .ls-card {
+    gap: var(--space-2);
+  }
+  .ls-clock__date {
+    font-size: var(--fs-md);
+  }
+}
+
+/* ── pantalla de reposo (idle) ─────────────────────────────────────────── */
+.ls-idle-prompt {
+  display: none;
+  margin: var(--space-4) auto 0;
+  max-width: 560px;
+  color: var(--fg-dim);
+  font-size: var(--fs-md);
+  line-height: 1.5;
+  animation: ls-idle-pulse 2.8s ease-in-out infinite;
+}
+.ls-screen.is-idle .ls-idle-prompt {
+  display: block;
+}
+.ls-screen.is-idle .ls-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+}
+.ls-screen.is-idle .ls-clock {
+  align-items: center;
+  text-align: center;
+  max-width: 760px;
+}
+.ls-screen.is-idle .ls-clock__hint {
+  display: none;
+}
+.ls-screen.is-idle .ls-card {
+  display: none !important;
+}
+.ls-screen.is-idle .ls-clock__time {
+  font-size: clamp(76px, 14vw, 168px);
+  line-height: .95;
+  text-shadow: 0 0 60px rgba(108, 140, 255, .22);
+}
+.ls-screen.is-idle .ls-clock__kicker {
+  letter-spacing: .32em;
+}
+@keyframes ls-idle-pulse {
+  0%, 100% { opacity: .48; }
+  50% { opacity: .95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ls-idle-prompt { animation: none; opacity: .8; }
+}
+/* Textos configurables de la pantalla de reposo */
+.ls-idle-welcome {
+  margin: var(--space-2) auto 0;
+  max-width: 760px;
+  color: var(--fg);
+  font-size: clamp(16px, 2vw, 22px);
+  line-height: 1.45;
+  text-align: center;
+}
+.ls-idle-footer {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  z-index: 3;
+  max-width: min(760px, 86vw);
+  color: var(--fg-dim);
+  font-size: var(--fs-sm);
+  text-align: center;
+  white-space: pre-line;
+}
+.ls-screen:not(.is-idle) .ls-idle-welcome,
+.ls-screen:not(.is-idle) .ls-idle-footer {
+  display: none !important;
+}
+/* Efectos de texto configurables del reposo */
+.ls-effect-neon {
+  text-shadow: 0 0 6px currentColor, 0 0 18px currentColor;
+}
+.ls-effect-shadow {
+  text-shadow: 0 2px 4px rgba(0, 0, 0, .85);
+}
+.ls-effect-outline {
+  -webkit-text-stroke: 1px rgba(0, 0, 0, .8);
+  paint-order: stroke fill;
+}

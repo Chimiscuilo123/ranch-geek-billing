@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>demo</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; font-family: "Segoe UI", sans-serif; background:#0b0d12; color:#e5e7eb; }
+  .main { display:flex; height:100vh; align-items:center; justify-content:center; flex-direction:column; gap:10px; }
+  .card { border:1px solid #2a3550; border-radius:14px; background:#121a29; padding:18px 22px; }
+  body[data-mode="compact"] .main { display:none; }
+  body[data-mode="compact"] .compact { display:flex; }
+  .compact { display:none; flex-direction:column; gap:8px; padding:16px; height:100vh; box-sizing:border-box; }
+  .compact .row { display:flex; justify-content:space-between; font-size:14px; }
+  .compact .clock { font-size:40px; font-weight:700; color:#7aa2ff; }
+  body[data-mode="mini"] .main, body[data-mode="mini"] .compact { display:none; }
+  body[data-mode="mini"] .mini { display:flex; }
+  .mini { display:none; height:100vh; align-items:center; gap:10px; padding:0 14px; box-sizing:border-box; }
+  .mini .dot { width:9px;height:9px;border-radius:50%;background:#34d399; }
+  .mini strong { font-size:13px; }
+  .mini .time { margin-left:auto; color:#7aa2ff; font-weight:700; }
+</style>
+</head>
+<body data-mode="normal">
+  <div class="main">
+    <div class="card">VENTANA PRINCIPAL (main)</div>
+    <div class="card">Esta ventana se oculta en compacto/mini</div>
+  </div>
+  <div class="compact">
+    <div class="row"><strong>diego</strong><span>BRONCE</span></div>
+    <div class="row"><span>SALDO</span><b>$0.00</b></div>
+    <div class="clock" id="c-clock">00:42:10</div>
+  </div>
+  <div class="mini">
+    <span class="dot"></span>
+    <strong>DESKTOP-3EKVKSJ</strong>
+    <span class="time" id="m-clock">00:42:10</span>
+  </div>
+<script>
+  window.setMode = function (mode) {
+    document.body.dataset.mode = mode;
+    return true;
+  };
+</script>
+</body>
+</html>

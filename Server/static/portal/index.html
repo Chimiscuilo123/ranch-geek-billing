@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f14">
+  <title>Mi cuenta</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand__mark">RG</span>
+      <div class="brand__text">
+        <strong id="brand-name">Ranch-Geek</strong>
+        <span id="brand-sub">Portal de clientes</span>
+      </div>
+    </div>
+    <div class="topbar__actions">
+      <button id="profile-open" class="chip-btn" type="button" hidden>Mi perfil</button>
+      <button id="logout" class="chip-btn" type="button" hidden>Salir</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- Login -->
+    <section id="view-login" class="view">
+      <div class="login-card">
+        <div class="login-card__glow" aria-hidden="true"></div>
+        <span class="logo-big">RG</span>
+        <h1 id="login-title">Mi cuenta</h1>
+        <p id="login-subtitle" class="soft">Tu saldo, tus puntos y tus PCs favoritas</p>
+
+        <label class="field">
+          <span>Usuario</span>
+          <input id="login-user" class="input" type="text" autocomplete="username" placeholder="tu usuario">
+        </label>
+        <label class="field">
+          <span>Contraseña</span>
+          <input id="login-pass" class="input" type="password" autocomplete="current-password" placeholder="••••••">
+        </label>
+        <button id="login-btn" class="primary" type="button">Entrar</button>
+        <p id="login-error" class="error" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <!-- Inicio -->
+    <section id="view-home" class="view" hidden>
+      <article class="wallet">
+        <div class="wallet__top">
+          <div class="wallet__id">
+            <span class="avatar" id="hero-avatar">A</span>
+            <div>
+              <span class="wallet__hi" id="hero-hi">Hola</span>
+              <span class="wallet__sub" id="hero-sub">Bienvenido de nuevo</span>
+            </div>
+          </div>
+          <span class="tier-pill" id="hero-tier">BRONZE</span>
+        </div>
+
+        <div class="wallet__balance" data-section="balance">
+          <span class="wallet__label">Saldo disponible</span>
+          <strong id="stat-balance">$0.00</strong>
+        </div>
+
+        <div class="wallet__row">
+          <div class="wallet__cell" data-section="points">
+            <span class="wallet__label">Puntos</span>
+            <strong id="stat-points">0</strong>
+          </div>
+          <div class="wallet__cell" data-section="membership">
+            <span class="wallet__label">Membresía</span>
+            <strong id="stat-membership">—</strong>
+          </div>
+        </div>
+      </article>
+
+      <article id="session-card" class="session" data-section="session" hidden>
+        <div class="session__head">
+          <span class="session__live"><span class="session__pulse" aria-hidden="true"></span><span class="session__station" id="session-station">PC</span></span>
+          <span class="session__time" id="session-time">00:00:00</span>
+        </div>
+        <div class="session__cost"><strong id="session-cost">$0.00</strong> <span class="soft">estimado</span></div>
+      </article>
+
+      <section class="block" id="summary-block" data-section="summary">
+        <div class="block__head">
+          <h2>Ahora en el local</h2>
+          <span class="soft" id="summary-total">0 PCs</span>
+        </div>
+        <div class="occupancy">
+          <div class="occupancy__bar"><span id="summary-bar"></span></div>
+          <div class="occupancy__legend" id="summary"></div>
+        </div>
+      </section>
+
+      <section class="block" id="news-block" data-section="news">
+        <div class="block__head">
+          <h2>Noticias del local</h2>
+          <span class="soft">Avisos y novedades</span>
+        </div>
+        <div id="news-list" class="list"></div>
+      </section>
+
+      <section class="block" id="topups-block" data-section="topups">
+        <div class="block__head">
+          <h2>Tus recargas</h2>
+          <span class="soft" id="topups-total">$0.00</span>
+        </div>
+        <div id="topups-list" class="list"></div>
+      </section>
+
+
+    </section>
+
+
+    <!-- Mi perfil -->
+    <section id="view-profile" class="view" hidden>
+      <div class="block__head">
+        <h2>Mi perfil</h2>
+        <button id="profile-back" class="chip-btn" type="button">Volver</button>
+      </div>
+
+      <div class="card profile-card">
+        <div class="profile-photo">
+          <div class="profile-photo__box">
+            <img id="profile-avatar" alt="Tu foto" hidden>
+            <span id="profile-initials">?</span>
+          </div>
+          <div class="profile-photo__actions">
+            <button id="profile-photo-btn" class="chip-btn" type="button">Cambiar foto</button>
+            <button id="profile-photo-del" class="chip-btn" type="button">Quitar</button>
+            <input id="profile-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Nombre</span>
+          <input id="profile-name" class="input" type="text" maxlength="80" placeholder="Tu nombre">
+        </label>
+        <label class="field">
+          <span>Correo (opcional)</span>
+          <input id="profile-email" class="input" type="email" maxlength="100" placeholder="correo@ejemplo.com">
+        </label>
+        <label class="field">
+          <span>Teléfono (opcional)</span>
+          <input id="profile-phone" class="input" type="tel" maxlength="20" placeholder="55 1234 5678">
+        </label>
+        <label class="field">
+          <span>Nueva contraseña</span>
+          <input id="profile-pass" class="input" type="password" autocomplete="new-password" placeholder="Dejar vacío para no cambiarla">
+        </label>
+        <label class="field">
+          <span>Repetir contraseña</span>
+          <input id="profile-pass2" class="input" type="password" autocomplete="new-password" placeholder="Repetir la nueva contraseña">
+        </label>
+
+        <button id="profile-save" class="primary" type="button">Guardar cambios</button>
+        <p id="profile-msg" class="soft" role="status"></p>
+      </div>
+    </section>
+
+    <!-- PCs -->
+    <section id="view-stations" class="view" hidden>
+      <div class="block__head">
+        <h2>PCs del local</h2>
+        <span class="soft">Tocá una libre para apartarla</span>
+      </div>
+      <div id="station-list" class="stations"></div>
+    </section>
+
+    <!-- Apartar -->
+    <section id="view-book" class="view" hidden>
+      <div class="block__head"><h2>Apartar una PC</h2></div>
+      <form id="book-form" class="sheet">
+        <label class="field">
+          <span>PC</span>
+          <select id="book-station" class="input"></select>
+        </label>
+        <div class="row">
+          <label class="field">
+            <span>Desde</span>
+            <input id="book-start" class="input" type="datetime-local">
+          </label>
+          <label class="field">
+            <span>Hasta</span>
+            <input id="book-end" class="input" type="datetime-local">
+          </label>
+        </div>
+        <label class="field">
+          <span>Teléfono (opcional)</span>
+          <input id="book-phone" class="input" type="tel" placeholder="55 1234 5678">
+        </label>
+        <div class="estimate" id="book-estimate">
+          <div class="estimate__row"><span class="soft">Precio de la PC</span><strong id="book-rate">$0.00/h</strong></div>
+          <div class="estimate__row"><span class="soft">Duración</span><strong id="book-hours">1 h</strong></div>
+          <div class="estimate__row estimate__row--total"><span>Estimado</span><strong id="book-total">$0.00</strong></div>
+          <div class="estimate__row"><span class="soft">Puntos aproximados</span><strong id="book-points">0 pts</strong></div>
+          <p class="soft" id="book-note">El apartado no se cobra ahora: se paga al usar la PC.</p>
+        </div>
+        <button id="book-submit" class="primary" type="submit">Apartar</button>
+        <p id="book-msg" class="soft" role="status"></p>
+      </form>
+
+      <div class="block__head"><h2>Mis apartados</h2></div>
+      <div id="book-list" class="list"></div>
+    </section>
+
+    <!-- Cafetería -->
+    <section id="view-cafe" class="view" hidden>
+      <div class="block__head"><h2>Mi cafetería</h2></div>
+      <div id="order-list" class="list"></div>
+    </section>
+
+    <!-- Promos -->
+    <section id="view-promos" class="view" hidden>
+      <div class="block__head"><h2>Promociones</h2></div>
+      <div id="promo-list" class="list"></div>
+      <div class="block__head"><h2>Canje de puntos</h2></div>
+      <p id="points-note" class="soft"></p>
+      <p id="promo-msg" class="soft" role="status"></p>
+      <div id="reward-list" class="list"></div>
+
+      <div class="block__head"><h2>Mis canjes</h2></div>
+      <div id="redemption-list" class="list"></div>
+    </section>
+
+    <!-- Juegos -->
+    <section id="view-games" class="view" hidden>
+      <section class="block" data-section="gamesRanking">
+        <div class="block__head">
+          <h2>Top del local</h2>
+          <span class="soft">Los más jugados</span>
+        </div>
+        <div id="games-top-list" class="list"></div>
+      </section>
+
+      <div class="block__head"><h2>Mis juegos</h2></div>
+      <div id="game-list" class="list"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar" hidden>
+    <button data-view="home" class="tab is-active" type="button"><span class="ico">🏠</span><span>Inicio</span></button>
+    <button data-view="stations" class="tab" type="button"><span class="ico">🖥️</span><span>PCs</span></button>
+    <button data-view="book" class="tab" type="button"><span class="ico">📅</span><span>Apartar</span></button>
+    <button data-view="cafe" class="tab" type="button"><span class="ico">☕</span><span>Café</span></button>
+    <button data-view="promos" class="tab" type="button"><span class="ico">🏷️</span><span>Promos</span></button>
+    <button data-view="games" class="tab" type="button"><span class="ico">🎮</span><span>Juegos</span></button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>

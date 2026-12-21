@@ -1,0 +1,390 @@
+<!-- ============================================================================
+     reportes.html — pantalla de Reportes del admin web (UI-REPORTES).
+     app.js inyecta este HTML dentro de #screen-root y luego llama a
+     ui/js/reportes.js → mount(root, ctx, params).
+     No hay datos dinámicos acá: todo se escribe con textContent desde reportes.js.
+     Prefijo de ids/clases: rep-   ·   Pestañas: Sesiones · Miembros · Cafetería ·
+     Ingresos por día · Ingresos por grupo · Uso por hora · Top clientes ·
+     Ventas · Cierres de caja · Uso de PCs
+     ========================================================================== -->
+
+<section class="screen rep-screen" id="screen-reportes" aria-labelledby="rep-title">
+  <div class="adm-page rep-page">
+
+    <!-- ── Cabecera + filtros ────────────────────────────────────────────── -->
+    <header class="adm-page__head rep-head">
+      <div class="rep-head__titles">
+        <h1 class="rep-title" id="rep-title">Reportes</h1>
+        <p class="rep-subtitle">Actividad, ingresos, cafetería, ventas y cierres por período.</p>
+      </div>
+
+      <div class="rep-filters" role="group" aria-label="Filtros del período">
+        <label class="rep-field" for="rep-from">
+          <span class="rep-field__label">Desde</span>
+          <input class="input rep-input" type="date" id="rep-from" autocomplete="off">
+        </label>
+        <label class="rep-field" for="rep-to">
+          <span class="rep-field__label">Hasta</span>
+          <input class="input rep-input" type="date" id="rep-to" autocomplete="off">
+        </label>
+        <label class="rep-field" for="rep-station">
+          <span class="rep-field__label">Estación</span>
+          <select class="input rep-input rep-select" id="rep-station">
+            <option value="">Todas las estaciones</option>
+          </select>
+        </label>
+        <label class="rep-field" for="rep-member">
+          <span class="rep-field__label">Miembro</span>
+          <select class="input rep-input rep-select" id="rep-member">
+            <option value="">Todos los miembros</option>
+          </select>
+        </label>
+        <label class="rep-field rep-field--limit" for="rep-limit">
+          <span class="rep-field__label">Cantidad</span>
+          <select class="input rep-input rep-select" id="rep-limit">
+            <option value="50">50</option>
+            <option value="100" selected>100</option>
+            <option value="200">200</option>
+            <option value="500">500</option>
+          </select>
+        </label>
+        <button class="btn btn--primary rep-filter-btn" id="rep-refresh" type="button">Actualizar</button>
+        <button class="btn rep-filter-btn" id="rep-export" type="button" disabled>Exportar CSV</button>
+      </div>
+    </header>
+
+    <p class="rep-period" id="rep-period">—</p>
+
+    <!-- ── KPIs del día y del período (se pintan desde JS) ────────────────── -->
+    <section class="adm-grid rep-kpis" id="rep-kpis" aria-label="Indicadores del período"></section>
+
+    <!-- ── Pestañas ──────────────────────────────────────────────────────── -->
+    <nav class="adm-tabs rep-tabs" id="rep-tabs" role="tablist" aria-label="Secciones de reportes">
+      <button class="rep-tab is-on" type="button" role="tab" data-tab="sesiones" aria-selected="true">Sesiones</button>
+      <button class="rep-tab" type="button" role="tab" data-tab="miembros" aria-selected="false">Miembros</button>
+      <button class="rep-tab" type="button" role="tab" data-tab="cafeteria" aria-selected="false">Cafetería</button>
+      <button class="rep-tab" type="button" role="tab" data-tab="ingresos" aria-selected="false">Ingresos por día</button>
+      <button class="rep-tab" type="button" role="tab" data-tab="grupos" aria-selected="false">Ingresos por grupo</button>
+      <button class="rep-tab" type="button" role="tab" data-tab="horas" aria-selected="false">Uso por hora</button>
+      <button class="rep-tab" type="button" role="tab" data-tab="top" aria-selected="false">Top clientes</button>
+      <button class="rep-tab" type="button" role="tab" data-tab="ventas" aria-selected="false">Ventas</button>
+      <button class="rep-tab" type="button" role="tab" data-tab="cierres" aria-selected="false">Cierres de caja</button>
+      <button class="rep-tab" type="button" role="tab" data-tab="pcs" aria-selected="false">Uso de PCs</button>
+    </nav>
+
+    <div class="rep-body scroll" id="rep-body">
+
+      <!-- 1) Sesiones con paginación -->
+      <section class="rep-panel" data-panel="sesiones" role="tabpanel" aria-label="Sesiones">
+        <header class="rep-panel__head">
+          <h2 class="rep-panel__title">Sesiones recientes</h2>
+          <span class="rep-panel__note" id="rep-sessions-note">Historial del servidor (no filtra por fecha).</span>
+        </header>
+        <div class="rep-tablewrap">
+          <table class="adm-table rep-table" id="rep-sessions-table">
+            <thead>
+              <tr>
+                <th scope="col">Inicio</th>
+                <th scope="col">Fin</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">PC</th>
+                <th scope="col" class="rep-num">Duración</th>
+                <th scope="col" class="rep-num">Costo</th>
+                <th scope="col">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="rep-sessions-body"></tbody>
+          </table>
+        </div>
+        <p class="rep-note" id="rep-sessions-hint" hidden></p>
+        <div class="rep-unavail" data-unavail="sesiones" hidden>
+          <p class="rep-unavail__title">No disponible</p>
+          <p class="rep-unavail__detail"></p>
+        </div>
+        <p class="adm-empty rep-empty" data-empty="sesiones" hidden>Sin sesiones registradas todavía.</p>
+
+        <footer class="rep-pager">
+          <button class="btn btn--sm" id="rep-prev" type="button" disabled>Anterior</button>
+          <span class="rep-pager__label mono" id="rep-page-label">Página 1</span>
+          <button class="btn btn--sm" id="rep-next" type="button" disabled>Siguiente</button>
+        </footer>
+      </section>
+
+      <!-- 2) Miembros (sesiones agregadas por cliente) -->
+      <section class="rep-panel" data-panel="miembros" role="tabpanel" aria-label="Miembros" hidden>
+        <header class="rep-panel__head">
+          <h2 class="rep-panel__title">Sesiones por miembro</h2>
+          <span class="rep-panel__note" id="rep-members-note"></span>
+        </header>
+        <div class="rep-subtoolbar">
+          <label class="rep-field rep-field--search" for="rep-members-search">
+            <span class="rep-field__label">Buscar cliente</span>
+            <input class="input rep-input" type="search" id="rep-members-search" placeholder="Nombre o usuario…" autocomplete="off">
+          </label>
+        </div>
+        <div class="rep-tablewrap">
+          <table class="adm-table rep-table" id="rep-members-table">
+            <thead>
+              <tr>
+                <th scope="col">Cliente</th>
+                <th scope="col">Usuario</th>
+                <th scope="col" class="rep-num">Sesiones</th>
+                <th scope="col" class="rep-num">Minutos</th>
+                <th scope="col" class="rep-num">Ingreso</th>
+              </tr>
+            </thead>
+            <tbody id="rep-members-body"></tbody>
+            <tfoot id="rep-members-foot" hidden></tfoot>
+          </table>
+        </div>
+        <div class="rep-unavail" data-unavail="miembros" hidden>
+          <p class="rep-unavail__title">No disponible</p>
+          <p class="rep-unavail__detail"></p>
+        </div>
+        <p class="adm-empty rep-empty" data-empty="miembros" hidden>Sin sesiones de miembros en el período.</p>
+      </section>
+
+      <!-- 3) Cafetería (movimientos de caja / transacciones) -->
+      <section class="rep-panel" data-panel="cafeteria" role="tabpanel" aria-label="Cafetería" hidden>
+        <header class="rep-panel__head">
+          <h2 class="rep-panel__title">Movimientos de cafetería</h2>
+          <span class="rep-panel__note" id="rep-caf-note"></span>
+        </header>
+        <div class="rep-subtoolbar">
+          <label class="rep-field" for="rep-caf-method">
+            <span class="rep-field__label">Método de pago</span>
+            <select class="input rep-input rep-select" id="rep-caf-method">
+              <option value="">Todos los métodos</option>
+              <option value="Efectivo">Efectivo</option>
+              <option value="Tarjeta">Tarjeta</option>
+              <option value="Transferencia">Transferencia</option>
+              <option value="Monedero">Monedero</option>
+            </select>
+          </label>
+        </div>
+        <div class="rep-tablewrap">
+          <table class="adm-table rep-table" id="rep-caf-table">
+            <thead>
+              <tr>
+                <th scope="col">Fecha / hora</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">Concepto</th>
+                <th scope="col">Método</th>
+                <th scope="col" class="rep-num">Monto</th>
+              </tr>
+            </thead>
+            <tbody id="rep-caf-body"></tbody>
+            <tfoot id="rep-caf-foot" hidden></tfoot>
+          </table>
+        </div>
+        <div class="rep-unavail" data-unavail="cafeteria" hidden>
+          <p class="rep-unavail__title">No disponible</p>
+          <p class="rep-unavail__detail"></p>
+        </div>
+        <p class="adm-empty rep-empty" data-empty="cafeteria" hidden>Sin movimientos de cafetería en el período.</p>
+      </section>
+
+      <!-- 4) Ingresos por día -->
+      <section class="rep-panel" data-panel="ingresos" role="tabpanel" aria-label="Ingresos por día" hidden>
+        <header class="rep-panel__head">
+          <h2 class="rep-panel__title">Ingresos por día</h2>
+          <span class="rep-panel__note" id="rep-revenue-note"></span>
+        </header>
+        <div class="rep-tablewrap">
+          <table class="adm-table rep-table" id="rep-revenue-table">
+            <thead>
+              <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col" class="rep-num">Ingresos</th>
+                <th scope="col" class="rep-num">Movimientos</th>
+              </tr>
+            </thead>
+            <tbody id="rep-revenue-body"></tbody>
+            <tfoot id="rep-revenue-foot" hidden></tfoot>
+          </table>
+        </div>
+        <div class="rep-unavail" data-unavail="ingresos" hidden>
+          <p class="rep-unavail__title">No disponible</p>
+          <p class="rep-unavail__detail"></p>
+        </div>
+        <p class="adm-empty rep-empty" data-empty="ingresos" hidden>Sin ingresos en el período.</p>
+      </section>
+
+      <!-- 5) Ingresos por grupo -->
+      <section class="rep-panel" data-panel="grupos" role="tabpanel" aria-label="Ingresos por grupo" hidden>
+        <header class="rep-panel__head">
+          <h2 class="rep-panel__title">Ingresos por grupo</h2>
+          <span class="rep-panel__note" id="rep-group-note"></span>
+        </header>
+        <div class="rep-tablewrap">
+          <table class="adm-table rep-table" id="rep-group-table">
+            <thead>
+              <tr>
+                <th scope="col">Grupo</th>
+                <th scope="col" class="rep-num">Ingresos</th>
+                <th scope="col" class="rep-num">Sesiones</th>
+                <th scope="col" class="rep-num">Estaciones</th>
+                <th scope="col" class="rep-num">Promedio</th>
+              </tr>
+            </thead>
+            <tbody id="rep-group-body"></tbody>
+            <tfoot id="rep-group-foot" hidden></tfoot>
+          </table>
+        </div>
+        <div class="rep-unavail" data-unavail="grupos" hidden>
+          <p class="rep-unavail__title">No disponible</p>
+          <p class="rep-unavail__detail"></p>
+        </div>
+        <p class="adm-empty rep-empty" data-empty="grupos" hidden>Sin ingresos por grupo en el período.</p>
+      </section>
+
+      <!-- 6) Uso por hora: barras horizontales solo con CSS -->
+      <section class="rep-panel" data-panel="horas" role="tabpanel" aria-label="Uso por hora" hidden>
+        <header class="rep-panel__head">
+          <h2 class="rep-panel__title">Uso por hora</h2>
+          <span class="rep-panel__note" id="rep-hours-note"></span>
+        </header>
+        <div class="rep-bars" id="rep-hours" aria-label="Sesiones por hora"></div>
+        <div class="rep-unavail" data-unavail="horas" hidden>
+          <p class="rep-unavail__title">No disponible</p>
+          <p class="rep-unavail__detail"></p>
+        </div>
+        <p class="adm-empty rep-empty" data-empty="horas" hidden>Sin actividad por hora para el día elegido.</p>
+      </section>
+
+      <!-- 7) Top clientes -->
+      <section class="rep-panel" data-panel="top" role="tabpanel" aria-label="Top clientes" hidden>
+        <header class="rep-panel__head">
+          <h2 class="rep-panel__title">Top clientes</h2>
+          <span class="rep-panel__note" id="rep-top-note"></span>
+        </header>
+        <div class="rep-tablewrap">
+          <table class="adm-table rep-table" id="rep-top-table">
+            <thead>
+              <tr>
+                <th scope="col" class="rep-num">#</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">Nivel</th>
+                <th scope="col" class="rep-num">Ingresos</th>
+                <th scope="col" class="rep-num">Sesiones</th>
+                <th scope="col" class="rep-num">Horas</th>
+              </tr>
+            </thead>
+            <tbody id="rep-top-body"></tbody>
+          </table>
+        </div>
+        <div class="rep-unavail" data-unavail="top" hidden>
+          <p class="rep-unavail__title">No disponible</p>
+          <p class="rep-unavail__detail"></p>
+        </div>
+        <p class="adm-empty rep-empty" data-empty="top" hidden>Sin clientes con consumo en el período.</p>
+      </section>
+
+      <!-- 8) Ventas (POS: sales_history_json, respaldo transacciones) -->
+      <section class="rep-panel" data-panel="ventas" role="tabpanel" aria-label="Ventas" hidden>
+        <header class="rep-panel__head">
+          <h2 class="rep-panel__title">Ventas del POS</h2>
+          <span class="rep-panel__note" id="rep-ventas-note"></span>
+        </header>
+        <div class="rep-subtoolbar">
+          <label class="rep-field" for="rep-ventas-status">
+            <span class="rep-field__label">Estado</span>
+            <select class="input rep-input rep-select" id="rep-ventas-status">
+              <option value="">Todos los estados</option>
+              <option value="Cobrada">Cobrada</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Devuelta">Devuelta</option>
+            </select>
+          </label>
+          <label class="rep-field rep-field--search" for="rep-ventas-search">
+            <span class="rep-field__label">Buscar</span>
+            <input class="input rep-input" type="search" id="rep-ventas-search" placeholder="Folio, cliente o PC…" autocomplete="off">
+          </label>
+        </div>
+        <div class="rep-tablewrap">
+          <table class="adm-table rep-table" id="rep-ventas-table">
+            <thead>
+              <tr>
+                <th scope="col">Folio</th>
+                <th scope="col">Fecha / hora</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">PC</th>
+                <th scope="col" class="rep-num">Ítems</th>
+                <th scope="col" class="rep-num">Total</th>
+                <th scope="col">Método</th>
+                <th scope="col">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="rep-ventas-body"></tbody>
+            <tfoot id="rep-ventas-foot" hidden></tfoot>
+          </table>
+        </div>
+        <div class="rep-unavail" data-unavail="ventas" hidden>
+          <p class="rep-unavail__title">No disponible</p>
+          <p class="rep-unavail__detail"></p>
+        </div>
+        <p class="adm-empty rep-empty" data-empty="ventas" hidden>Sin ventas del POS en el período.</p>
+      </section>
+
+      <!-- 9) Cierres de caja -->
+      <section class="rep-panel" data-panel="cierres" role="tabpanel" aria-label="Cierres de caja" hidden>
+        <header class="rep-panel__head">
+          <h2 class="rep-panel__title">Cierres de caja</h2>
+          <span class="rep-panel__note" id="rep-cierres-note"></span>
+        </header>
+        <div class="rep-tablewrap">
+          <table class="adm-table rep-table" id="rep-cierres-table">
+            <thead>
+              <tr>
+                <th scope="col">Fecha / hora</th>
+                <th scope="col">Operador</th>
+                <th scope="col" class="rep-num">Efectivo</th>
+                <th scope="col" class="rep-num">Tarjeta</th>
+                <th scope="col" class="rep-num">Transferencia</th>
+                <th scope="col" class="rep-num">Total</th>
+                <th scope="col">Notas</th>
+              </tr>
+            </thead>
+            <tbody id="rep-cierres-body"></tbody>
+            <tfoot id="rep-cierres-foot" hidden></tfoot>
+          </table>
+        </div>
+        <div class="rep-unavail" data-unavail="cierres" hidden>
+          <p class="rep-unavail__title">No disponible</p>
+          <p class="rep-unavail__detail"></p>
+        </div>
+        <p class="adm-empty rep-empty" data-empty="cierres" hidden>Sin cierres de caja registrados.</p>
+      </section>
+
+      <!-- 10) Uso de PCs (ex "Uso por estación") -->
+      <section class="rep-panel" data-panel="pcs" role="tabpanel" aria-label="Uso de PCs" hidden>
+        <header class="rep-panel__head">
+          <h2 class="rep-panel__title">Uso de PCs</h2>
+          <span class="rep-panel__note" id="rep-pcs-note"></span>
+        </header>
+        <div class="rep-tablewrap">
+          <table class="adm-table rep-table" id="rep-pcs-table">
+            <thead>
+              <tr>
+                <th scope="col">Estación</th>
+                <th scope="col">Tipo</th>
+                <th scope="col" class="rep-num">Sesiones</th>
+                <th scope="col" class="rep-num">Horas</th>
+                <th scope="col" class="rep-num">Prom. min/sesión</th>
+                <th scope="col" class="rep-num">Ingresos</th>
+              </tr>
+            </thead>
+            <tbody id="rep-pcs-body"></tbody>
+            <tfoot id="rep-pcs-foot" hidden></tfoot>
+          </table>
+        </div>
+        <div class="rep-unavail" data-unavail="pcs" hidden>
+          <p class="rep-unavail__title">No disponible</p>
+          <p class="rep-unavail__detail"></p>
+        </div>
+        <p class="adm-empty rep-empty" data-empty="pcs" hidden>Sin uso de PCs en el período.</p>
+      </section>
+
+    </div>
+  </div>
+</section>
