@@ -71,4 +71,4 @@ Full source and English documentation live in this repository:
 - [Installation guide](../docs/INSTALLATION.md) (manual source setup and build)
 - [Security guide](../docs/SECURITY.md)
 
-© 2026 Ranch-Geek. Proprietary — see [LICENSE](../LICENSE.md).
+© 2026 Ranch-Geek. [MIT License](../LICENSE.md) — fork it, modify it and make it yours.

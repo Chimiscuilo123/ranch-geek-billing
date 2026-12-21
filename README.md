@@ -415,6 +415,5 @@ Step-by-step guide, environment variables and troubleshooting:
 **Beta 1.1.1** — actively developed. The repository is a snapshot of the working
 tree after a broad QA cycle. Build artifacts (installers) are distributed separately.
 
-© 2026 Ranch-Geek. All rights reserved. See [LICENSE](LICENSE.md) for the full
-proprietary notice; contact the repository owner before redistributing or using it
-commercially.
+© 2026 Ranch-Geek. Released under the [MIT License](LICENSE.md). Fork it, modify it
+and adapt it to your cyber café — contributions and improvements are welcome.
