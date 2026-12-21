@@ -6,6 +6,7 @@
 [![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0f172a?logo=windows&logoColor=white)](#requirements)
 [![Status](https://img.shields.io/badge/status-beta%201.1.1-7c3aed)](#project-status)
+[![Release](https://img.shields.io/github/v/release/Chimiscuilo123/ranch-geek-billing?include_prereleases&label=release&color=3b82f6)](https://github.com/Chimiscuilo123/ranch-geek-billing/releases)
 
 ![Ranch-Geek Billing banner](docs/screenshots/banner.png)
 
@@ -13,9 +14,18 @@
 real-time time and money billing, a full cash-register POS, a café and inventory module,
 customer accounts and loyalty, reports, and a locked-down kiosk client for every PC.
 
-> **[Feature tour](#feature-tour)** · **[Screenshots](#screenshots)** ·
-> **[Architecture](#architecture)** · **[Quick start](#quick-start)** ·
-> **[Documentation](#documentation)**
+> **[Download](#download)** · **[Feature tour](#feature-tour)** ·
+> **[Screenshots](#screenshots)** · **[Architecture](#architecture)** ·
+> **[Quick start](#quick-start)** · **[Documentation](#documentation)**
+
+## Download
+
+[**➜ Latest release**](https://github.com/Chimiscuilo123/ranch-geek-billing/releases/latest)
+— download `RanchGeek-Setup.exe` and verify it against `SHA256SUMS.txt` (Windows
+PowerShell: `Get-FileHash .\RanchGeek-Setup.exe -Algorithm SHA256`).
+
+Highlights of this release are in
+[docs/release-notes-v1.1.1-beta.md](docs/release-notes-v1.1.1-beta.md).
 
 ---
 
@@ -405,5 +415,6 @@ Step-by-step guide, environment variables and troubleshooting:
 **Beta 1.1.1** — actively developed. The repository is a snapshot of the working
 tree after a broad QA cycle. Build artifacts (installers) are distributed separately.
 
-© 2026 Ranch-Geek. All rights reserved. No open-source license is granted by default;
-please contact the author before redistributing.
+© 2026 Ranch-Geek. All rights reserved. See [LICENSE](LICENSE.md) for the full
+proprietary notice; contact the repository owner before redistributing or using it
+commercially.
